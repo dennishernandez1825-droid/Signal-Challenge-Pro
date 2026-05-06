@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTraffic SV: Señal Challenge Pro - 40 Niveles 🇸🇻</title>
+<style>
+:root {
+--grass: #0f0e14; --road: #14141c; --lane-line: rgba(255,255,255,0.85);
+--accent: #f1c40f; --neon-blue: #00d2ff; --neon-red: #ff3355; --neon-green: #00ff88;
+--ui-bg: rgba(12,12,18,0.85); --ui-text: #e8e8f0; --signal-orange: #ff9800;
+--sign-red: #C60C30; --sign-yellow: #FFD320; --sign-white: #FFFFFF;
+--sign-black: #000000; --sign-blue: #005EB8; --sign-green: #007A33;
+--sign-orange: #FF8C00; --sign-brown: #6F4E37; --sign-purple: #9B59B6; --sign-cyan: #1ABC9C;
+--rain-drop-color: rgba(180, 200, 230, 0.6);
+--rain-drop-glow: rgba(200, 220, 255, 0.3);
+--rain-splash-color: rgba(160, 180, 210, 0.4);
+--sv-flag-blue: #0033A0; --sv-flag-white: #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+display: flex; height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+overflow: hidden; background: #000; color: var(--ui-text);
+}
+#viewport {
+flex: 1; background: var(--grass); position: relative; overflow: hidden;
+perspective: 1200px; transition: background 0.8s ease, box-shadow 0.3s ease;
+}
+#road-container {
+position: absolute; width: 100%; height: 100%;
+transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+#road {
+position: absolute; width: 340px; height: 320%; top: -120%;
+background: 
+  linear-gradient(180deg, #1a1a24 0%, #14141c 40%, #0f0f16 100%),
+  radial-gradient(circle at 15% 25%, rgba(255,255,255,0.025) 0%, transparent 3%),
+  radial-gradient(circle at 85% 65%, rgba(255,255,255,0.02) 0%, transparent 3%),
+  radial-gradient(circle at 40% 80%, rgba(255,255,255,0.015) 0%, transparent 4%);
+left: 50%; transform: translateX(-50%);
+box-shadow: 0 0 180px rgba(0,0,0,0.95), inset 0 0 60px rgba(0,0,0,0.4);
+transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+border-radius: 200px 200px 0 0;
+position: relative;
+}
+#road::before, #road::after {
+content: ''; position: absolute; top: 0; width: 6px; height: 100%;
+background: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(255,255,255,0.4));
+box-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+#road::before { left: 8px; }
+#road::after { right: 8px; }
+#road .road-gloss {
+position: absolute; inset: 0 15px; pointer-events: none;
+background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.04) 40%, transparent 70%);
+mix-blend-mode: overlay;
+}
+
+/* CURVAS */
+.road-curve-left #road { border-radius: 280px 140px 0 0; transform: translateX(calc(-50% - 55px)) rotate(-4deg) perspective(800px); transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.road-curve-right #road { border-radius: 140px 280px 0 0; transform: translateX(calc(-50% + 55px)) rotate(4deg) perspective(800px); transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.road-s-curve #road { border-radius: 220px 220px 0 0; animation: swayCurveRealistic 10s ease-in-out infinite; }
+@keyframes swayCurveRealistic {
+0%, 100% { transform: translateX(calc(-50% - 45px)) rotate(-3deg) perspective(800px); border-radius: 240px 180px 0 0; }
+25% { transform: translateX(calc(-50% - 20px)) rotate(-1.5deg) perspective(800px); border-radius: 220px 200px 0 0; }
+50% { transform: translateX(calc(-50% + 45px)) rotate(3deg) perspective(800px); border-radius: 180px 240px 0 0; }
+75% { transform: translateX(calc(-50% + 20px)) rotate(1.5deg) perspective(800px); border-radius: 200px 220px 0 0; }
+}
+.road-sharp-left #road { border-radius: 350px 90px 0 0; transform: translateX(calc(-50% - 85px)) rotate(-6deg) perspective(700px); transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.road-sharp-right #road { border-radius: 90px 350px 0 0; transform: translateX(calc(-50% + 85px)) rotate(6deg) perspective(700px); transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.road-zigzag #road { border-radius: 240px 240px 0 0; animation: zigzagMountain 7s ease-in-out infinite; }
+@keyframes zigzagMountain {
+0% { transform: translateX(calc(-50% - 65px)) rotate(-5deg) perspective(750px); }
+33% { transform: translateX(calc(-50% + 25px)) rotate(2deg) perspective(750px); }
+66% { transform: translateX(calc(-50% - 25px)) rotate(-2deg) perspective(750px); }
+100% { transform: translateX(calc(-50% + 65px)) rotate(5deg) perspective(750px); }
+}
+.road-deviate-left #road { border-radius: 450px 120px 0 0; transform: translateX(calc(-50% - 110px)) rotate(-7deg) skewY(2.5deg) perspective(900px); transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
+.road-deviate-right #road { border-radius: 120px 450px 0 0; transform: translateX(calc(-50% + 110px)) rotate(7deg) skewY(-2.5deg) perspective(900px); transition: all 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
+.road-serpentine #road { border-radius: 260px 260px 0 0; animation: serpentineScenic 14s ease-in-out infinite; }
+@keyframes serpentineScenic {
+0% { transform: translateX(calc(-50% - 55px)) rotate(-4deg) perspective(850px); }
+16% { transform: translateX(calc(-50% - 25px)) rotate(-2deg) perspective(850px); }
+33% { transform: translateX(calc(-50% + 55px)) rotate(4deg) perspective(850px); }
+50% { transform: translateX(calc(-50% + 90px)) rotate(6deg) perspective(850px); }
+66% { transform: translateX(calc(-50% + 25px)) rotate(2deg) perspective(850px); }
+83% { transform: translateX(calc(-50% - 25px)) rotate(-2deg) perspective(850px); }
+100% { transform: translateX(calc(-50% - 55px)) rotate(-4deg) perspective(850px); }
+}
+.road-spiral #road { border-radius: 300px 300px 0 0; animation: spiralEffect 12s ease-in-out infinite; transform-origin: bottom center; }
+@keyframes spiralEffect {
+0%, 100% { transform: translateX(-50%) rotateX(8deg) rotateY(-3deg) scale(0.95); }
+50% { transform: translateX(-50%) rotateX(4deg) rotateY(3deg) scale(1); }
+}
+
+/* ACERAS */
+.sidewalk {
+position: absolute; width: 75px; height: 100%;
+background: 
+  linear-gradient(90deg, #2a2a35 0%, #353545 25%, #3a3a4a 50%, #353545 75%, #2a2a35 100%),
+  repeating-linear-gradient(0deg, transparent 0, transparent 48px, rgba(0,0,0,0.12) 48px, rgba(0,0,0,0.12) 50px);
+top: 0; z-index: 3;
+box-shadow: inset 0 0 25px rgba(0,0,0,0.6), 0 0 10px rgba(0,0,0,0.3);
+transition: all 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.sidewalk::before {
+content: ''; position: absolute; width: 100%; height: 10px; bottom: 0; left: 0;
+background: linear-gradient(90deg, #333 0%, #4a4a55 50%, #333 100%);
+box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 4px 8px rgba(0,0,0,0.5);
+}
+.sidewalk::after {
+content: ''; position: absolute; inset: 0;
+background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.04) 1px, transparent 2px),
+            radial-gradient(circle at 70% 70%, rgba(255,255,255,0.03) 1px, transparent 2px);
+background-size: 40px 40px; pointer-events: none;
+}
+.sidewalk.left { left: calc(50% - 245px); }
+.sidewalk.right { right: calc(50% - 245px); }
+.road-curve-left .sidewalk { transform: translateX(-35px) rotate(-2deg); }
+.road-curve-right .sidewalk { transform: translateX(35px) rotate(2deg); }
+.road-sharp-left .sidewalk { transform: translateX(-55px) rotate(-4deg); }
+.road-sharp-right .sidewalk { transform: translateX(55px) rotate(4deg); }
+.road-deviate-left .sidewalk { transform: translateX(-80px) rotate(-5deg); }
+.road-deviate-right .sidewalk { transform: translateX(80px) rotate(5deg); }
+
+/* PEATONES */
+.pedestrian {
+position: absolute; width: 32px; height: 56px; z-index: 15;
+animation: walkCycle 0.6s steps(2) infinite;
+filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+}
+.pedestrian.walking-up { animation: walkUp 12s linear forwards; }
+.pedestrian.walking-down { animation: walkDown 12s linear forwards; }
+@keyframes walkCycle {
+0%, 100% { transform: translateY(0) scaleX(1); }
+25% { transform: translateY(-2px) scaleX(1.02); }
+50% { transform: translateY(0) scaleX(0.98); }
+75% { transform: translateY(-2px) scaleX(1.02); }
+}
+@keyframes walkUp { 0% { bottom: -70px; } 100% { bottom: 130%; } }
+@keyframes walkDown { 0% { bottom: 130%; } 100% { bottom: -70px; } }
+
+/* CUESTA */
+.road-uphill #road {
+transform: translateX(-50%) scaleY(0.82) rotateX(15deg) perspective(600px);
+transform-origin: bottom center;
+background: linear-gradient(180deg, #1a1a24 0%, var(--road) 25%, #0f0f16 60%, #0a0a10 100%);
+transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.road-downhill #road {
+transform: translateX(-50%) scaleY(1.15) rotateX(-10deg) perspective(600px);
+transform-origin: top center;
+}
+.hill-indicator {
+position: absolute; bottom: 150px; left: 50%; transform: translateX(-50%);
+background: linear-gradient(135deg, rgba(255, 152, 0, 0.95), rgba(255, 193, 7, 0.95));
+color: #000; padding: 10px 24px; border-radius: 28px;
+font-size: 0.95em; font-weight: bold; z-index: 200;
+animation: pulse 1.5s infinite, float 3s ease-in-out infinite;
+display: none; box-shadow: 0 6px 20px rgba(255,152,0,0.6), 0 0 30px rgba(255,193,7,0.3);
+border: 2px solid rgba(255,255,255,0.3);
+}
+.road-uphill .hill-indicator, .road-downhill .hill-indicator { display: block; }
+@keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; } 50% { transform: translateX(-50%) scale(1.08); opacity: 0.9; } }
+@keyframes float { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+
+/* LÍNEAS DE CARRIL */
+.lane-divider {
+position: absolute; width: 8px; height: 100%;
+background: repeating-linear-gradient(to bottom, var(--lane-line) 0, var(--lane-line) 42px, transparent 42px, transparent 84px);
+left: 50%; transform: translateX(-50%); transition: background 0.8s ease;
+border-radius: 100px 100px 0 0; box-shadow: 0 0 12px rgba(255,255,255,0.25);
+}
+.lane-divider.left { transform: translateX(calc(-50% - 115px)); }
+.lane-divider.right { transform: translateX(calc(-50% + 115px)); }
+.moving .lane-divider { animation: scrollRoad 0.35s linear infinite; }
+.paused .lane-divider { animation-play-state: paused !important; }
+@keyframes scrollRoad { from { background-position: 0 0; } to { background-position: 0 84px; } }
+
+/* ROTONDA */
+.roundabout {
+position: absolute; width: 320px; height: 320px; border-radius: 50%;
+background: var(--road); border: 10px solid #2a2a35;
+left: 50%; top: 50%; transform: translate(-50%, -50%);
+box-shadow: 0 0 80px rgba(0,0,0,0.9), inset 0 0 50px rgba(0,0,0,0.6);
+z-index: 5; display: none;
+}
+.roundabout.active { display: block; animation: roundaboutEnter 0.6s ease-out; }
+@keyframes roundaboutEnter {
+0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+.roundabout-ring {
+position: absolute; width: 250px; height: 250px; border-radius: 50%;
+border: 4px dashed rgba(190,200,240,0.4);
+left: 50%; top: 50%; transform: translate(-50%, -50%);
+animation: rotateRoundabout 25s linear infinite;
+}
+@keyframes rotateRoundabout { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.roundabout-center {
+position: absolute; width: 120px; height: 120px; border-radius: 50%;
+background: var(--grass); left: 50%; top: 50%; transform: translate(-50%, -50%);
+display: flex; align-items: center; justify-content: center;
+font-size: 2.5em; box-shadow: inset 0 0 30px rgba(0,0,0,0.7);
+animation: pulseCenter 4s ease-in-out infinite;
+}
+@keyframes pulseCenter { 0%, 100% { box-shadow: inset 0 0 30px rgba(0,0,0,0.7); } 50% { box-shadow: inset 0 0 45px rgba(0,210,255,0.4); } }
+
+/* TEMAS */
+.theme-dusk { --grass: #16121c; --road: #181820; --lane-line: rgba(255,200,130,0.6); }
+.theme-night { --grass: #0a0a12; --road: #101018; --lane-line: rgba(180,190,230,0.55); }
+.theme-midnight { --grass: #05050a; --road: #0b0b12; --lane-line: rgba(160,170,210,0.5); }
+.theme-neon { --grass: #07070e; --road: #0e0e16; --lane-line: rgba(0,210,255,0.7); }
+.theme-storm { --grass: #080810; --road: #0c0c14; --lane-line: rgba(150,170,200,0.5); }
+.theme-arctic { --grass: #0a0f14; --road: #121820; --lane-line: rgba(200,220,255,0.6); }
+.theme-desert { --grass: #1a140f; --road: #201814; --lane-line: rgba(255,220,180,0.6); }
+.theme-sv { --grass: #0d1b2a; --road: #1a1a2e; --lane-line: rgba(255,255,255,0.7); }
+.night-ambient::before {
+content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 10;
+background: radial-gradient(ellipse at 50% 20%, rgba(35,45,70,0.25) 0%, rgba(0,0,0,0.85) 65%);
+}
+
+/* LLUVIA */
+.weather-rain { position: relative; }
+.rain-layer { position: absolute; inset: 0; pointer-events: none; z-index: 130; overflow: hidden; }
+.raindrop {
+position: absolute; width: 2px; height: 20px;
+background: linear-gradient(to bottom, transparent 0%, var(--rain-drop-color) 20%, var(--rain-drop-color) 80%, transparent 100%);
+border-radius: 0 0 1px 1px; opacity: 0; transform: rotate(15deg);
+box-shadow: 0 0 4px var(--rain-drop-glow); animation: raindropFall linear forwards;
+}
+.raindrop::before {
+content: ''; position: absolute; top: 2px; left: 0; width: 1px; height: 14px;
+background: rgba(255, 255, 255, 0.5); border-radius: 0 0 0.5px 0.5px;
+}
+.raindrop::after {
+content: ''; position: absolute; bottom: -5px; left: -3px; width: 8px; height: 4px;
+background: var(--rain-splash-color); border-radius: 50% 50% 0 0; opacity: 0;
+animation: splashEffect 0.18s ease-out forwards; animation-delay: calc(var(--fall-duration) - 0.18s);
+}
+@keyframes raindropFall {
+0% { opacity: 0; transform: translateY(-25px) rotate(15deg); }
+10% { opacity: 1; } 90% { opacity: 1; }
+100% { opacity: 0; transform: translateY(calc(100vh + 60px)) rotate(15deg); }
+}
+@keyframes splashEffect {
+0% { opacity: 0.7; transform: scale(0.2); }
+50% { opacity: 0.5; transform: scale(1.2); }
+100% { opacity: 0; transform: scale(1.8); }
+}
+.raindrop.large { width: 3px; height: 32px; opacity: 0.9; animation-duration: var(--fall-duration); filter: blur(0.4px); }
+.raindrop.small { width: 1px; height: 14px; opacity: 0.4; animation-duration: var(--fall-duration); }
+.weather-rain.windy .raindrop { transform: rotate(28deg); animation-name: raindropFallWindy; }
+@keyframes raindropFallWindy {
+0% { opacity: 0; transform: translateX(-40px) translateY(-25px) rotate(28deg); }
+10% { opacity: 1; } 90% { opacity: 1; }
+100% { opacity: 0; transform: translateX(40px) translateY(calc(100vh + 60px)) rotate(28deg); }
+}
+.rain-mist {
+position: absolute; inset: 0; pointer-events: none; z-index: 125;
+background: radial-gradient(ellipse at center, rgba(100, 120, 150, 0.1) 0%, rgba(80, 100, 130, 0.15) 45%, transparent 75%);
+animation: rainMistPulse 4s ease-in-out infinite alternate;
+}
+@keyframes rainMistPulse { from { opacity: 0.7; } to { opacity: 1; } }
+.rain-on-lens {
+position: absolute; inset: 0; pointer-events: none; z-index: 135;
+background-image: radial-gradient(2.5px 2.5px at 20% 30%, rgba(180,200,230,0.18) 0%, transparent 75%), radial-gradient(1.5px 1.5px at 80% 70%, rgba(180,200,230,0.12) 0%, transparent 75%), radial-gradient(2.5px 2.5px at 50% 15%, rgba(180,200,230,0.15) 0%, transparent 75%), radial-gradient(1.5px 1.5px at 35% 85%, rgba(180,200,230,0.1) 0%, transparent 75%);
+background-size: 450% 450%; animation: lensRain 10s ease-in-out infinite; opacity: 0.75;
+}
+@keyframes lensRain { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* SEÑALES CON SÍMBOLOS */
+.signal-display {
+width: 100%; min-height: 140px; display: flex; align-items: center; justify-content: center;
+padding: 10px; position: relative;
+}
+.sign-base {
+position: relative; display: flex; align-items: center; justify-content: center;
+font-weight: 700; text-align: center; line-height: 1.1;
+box-shadow: 0 6px 25px rgba(0,0,0,0.5), inset 0 3px 6px rgba(255,255,255,0.25), inset 0 -3px 6px rgba(0,0,0,0.15);
+transition: transform 0.25s ease, box-shadow 0.25s ease;
+background-image: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, rgba(255,255,255,0.05) 100%);
+position: relative; overflow: hidden;
+}
+.sign-base::after {
+content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.25) 45%, rgba(255,255,255,0.1) 55%, transparent 70%);
+transform: rotate(25deg) translateX(-100%); transition: transform 0.6s ease; pointer-events: none;
+}
+.sign-base:hover { transform: scale(1.05); box-shadow: 0 8px 35px rgba(0,0,0,0.6), inset 0 3px 6px rgba(255,255,255,0.3); }
+.sign-base:hover::after { transform: rotate(25deg) translateX(100%); }
+
+/* Señal ALTO */
+.sign-octagon {
+width: 110px; height: 110px; background: var(--sign-red); color: var(--sign-white);
+clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+border: 8px solid var(--sign-white); font-size: 0.9em; text-transform: uppercase;
+letter-spacing: 2px; display: flex; align-items: center; justify-content: center;
+box-shadow: 0 8px 25px rgba(198,12,48,0.6), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+.sign-octagon .sign-text {
+font-family: 'Arial Black', 'Segoe UI Black', sans-serif;
+font-size: 1.3em; font-weight: 900; color: var(--sign-white);
+text-shadow: 0 2px 4px rgba(0,0,0,0.4); letter-spacing: 2px;
+}
+.sign-octagon .symbol { 
+  position: absolute; top: 6px; font-size: 1.6em; 
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+.sign-octagon.sv-flag::after {
+content: ''; position: absolute; top: 6px; right: 8px;
+width: 22px; height: 14px; background: linear-gradient(180deg, var(--sv-flag-blue) 33%, var(--sv-flag-white) 33%, var(--sv-flag-white) 66%, var(--sv-flag-blue) 66%);
+border-radius: 3px; border: 1px solid rgba(255,255,255,0.5);
+}
+
+/* Señal Preventiva */
+.sign-triangle {
+width: 0; height: 0; border-left: 65px solid transparent; border-right: 65px solid transparent;
+border-bottom: 112px solid var(--sign-yellow); position: relative; background: transparent;
+filter: drop-shadow(0 6px 18px rgba(255,211,32,0.4));
+}
+.sign-triangle::before {
+content: ''; position: absolute; left: -57px; top: 12px;
+border-left: 57px solid transparent; border-right: 57px solid transparent;
+border-bottom: 98px solid var(--sign-white); z-index: 1;
+}
+.sign-triangle .symbol {
+position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+font-size: 2.2em; z-index: 2; color: var(--sign-black);
+width: 65px; height: 65px; display: flex; align-items: center; justify-content: center;
+}
+.sign-triangle .symbol svg { width: 85%; height: 85%; }
+.sign-triangle.sv-badge::after {
+content: 'SV'; position: absolute; bottom: 10px; right: 14px;
+font-size: 0.65em; font-weight: 800; color: var(--sign-black);
+background: var(--sign-white); padding: 2px 6px; border-radius: 4px;
+}
+
+/* Ceda el Paso */
+.sign-triangle-inv {
+width: 0; height: 0; border-left: 65px solid transparent; border-right: 65px solid transparent;
+border-top: 112px solid var(--sign-red); position: relative; background: transparent;
+filter: drop-shadow(0 6px 18px rgba(198,12,48,0.4));
+}
+.sign-triangle-inv::before {
+content: ''; position: absolute; left: -57px; top: 12px;
+border-left: 57px solid transparent; border-right: 57px solid transparent;
+border-top: 98px solid var(--sign-white); z-index: 1;
+}
+.sign-triangle-inv .symbol {
+position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
+font-size: 1.1em; z-index: 2; color: var(--sign-red); font-weight: 900;
+font-family: 'Arial Black', sans-serif; text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+}
+
+/* Regulatoria Circular */
+.sign-circle {
+width: 105px; height: 105px; border-radius: 50%;
+background: var(--sign-white); border: 9px solid var(--sign-red);
+color: var(--sign-black); font-size: 2.1em; display: flex;
+align-items: center; justify-content: center; position: relative;
+box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 3px 0 rgba(255,255,255,0.25);
+}
+.sign-circle::before {
+content: ''; position: absolute; width: 94%; height: 94%;
+border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); pointer-events: none;
+}
+.sign-circle.prohibited::after {
+content: ''; position: absolute; width: 122%; height: 9px;
+background: var(--sign-red); transform: rotate(-45deg);
+border-radius: 4px; box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+}
+.sign-circle.mandatory { background: var(--sign-blue); border-color: var(--sign-white); color: var(--sign-white); }
+.sign-circle.mandatory::after { display: none; }
+.sign-circle .symbol { width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 1.8em; }
+.sign-circle .symbol svg { width: 100%; height: 100%; }
+
+/* Informativa Rectangular */
+.sign-rect {
+min-width: 135px; height: 85px; background: var(--sign-blue); color: var(--sign-white);
+border-radius: 12px; padding: 8px 15px; font-size: 0.85em; display: flex;
+flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+border: 6px solid var(--sign-white);
+box-shadow: 0 5px 18px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.2);
+}
+.sign-rect.green { background: var(--sign-green); }
+.sign-rect.brown { background: var(--sign-brown); }
+.sign-rect.orange { background: var(--sign-orange); }
+.sign-rect.white { background: var(--sign-white); color: var(--sign-black); border-color: var(--sign-black); }
+.sign-rect.purple { background: var(--sign-purple); }
+.sign-rect.cyan { background: var(--sign-cyan); }
+.sign-rect .symbol { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.5em; }
+.sign-rect .symbol svg { width: 100%; height: 100%; }
+.sign-rect span { font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.sign-rect.sv-badge::after {
+content: '🇸🇻'; position: absolute; top: 6px; right: 8px; font-size: 0.85em;
+}
+
+/* MINIATURAS */
+.mini-sign { width: 30px; height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transform: scale(0.28); transform-origin: center; margin-right: -6px; }
+.mini-sign .sign-base { transform: scale(3.6); transform-origin: center; }
+.mini-sign .sign-octagon { width: 30px; height: 30px; font-size: 0.38em; padding: 4px; border-width: 2.5px; }
+.mini-sign .sign-octagon .sign-text { font-size: 0.95em; }
+.mini-sign .sign-triangle { border-left-width: 18px; border-right-width: 18px; border-bottom-width: 31px; }
+.mini-sign .sign-triangle::before { left: -16px; top: 3px; border-left-width: 16px; border-right-width: 16px; border-bottom-width: 27px; }
+.mini-sign .sign-triangle .symbol { font-size: 0.58em; top: 8px; width: 17px; height: 17px; }
+.mini-sign .sign-triangle-inv { border-left-width: 18px; border-right-width: 18px; border-top-width: 31px; }
+.mini-sign .sign-triangle-inv::before { left: -16px; top: 3px; border-left-width: 16px; border-right-width: 16px; border-top-width: 27px; }
+.mini-sign .sign-triangle-inv .symbol { font-size: 0.52em; top: 10px; }
+.mini-sign .sign-circle { width: 30px; height: 30px; border-width: 2.8px; font-size: 0.55em; }
+.mini-sign .sign-circle::before { border-width: 0.9px; }
+.mini-sign .sign-circle.prohibited::after { height: 3.5px; }
+.mini-sign .sign-circle.mandatory { background: var(--sign-blue); border-color: var(--sign-white); }
+.mini-sign .sign-circle .symbol { width: 16px; height: 16px; }
+.mini-sign .sign-rect { min-width: 38px; height: 24px; font-size: 0.58em; padding: 4px 6px; border-width: 2px; gap: 3px; }
+.mini-sign .sign-rect .symbol { width: 13px; height: 13px; }
+.mini-sign svg { width: 100%; height: 100%; }
+.signal-new { animation: pulseNew 0.7s ease; }
+@keyframes pulseNew { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); box-shadow: 0 0 30px var(--neon-green); } }
+.new-badge {
+display: inline-block; background: var(--neon-green); color: #000;
+font-size: 0.7em; font-weight: 800; padding: 3px 10px; border-radius: 12px;
+margin-left: 10px; vertical-align: middle; animation: popIn 0.35s ease;
+box-shadow: 0 3px 10px rgba(0,255,136,0.6);
+}
+@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* VEHÍCULOS */
+.game-car {
+position: absolute; width: 72px; height: 120px; left: 50%; bottom: 80px;
+transform: translateX(-50%); transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1), filter 0.18s;
+z-index: 100; will-change: transform; filter: drop-shadow(0 18px 30px rgba(0,0,0,0.95));
+}
+.game-car svg { width: 100%; height: 100%; overflow: visible; }
+.car-body { fill: var(--car-color, #1a1a24); transition: fill 0.35s; }
+.car-body-highlight { fill: rgba(255,255,255,0.18); }
+.car-body-shadow { fill: rgba(0,0,0,0.3); }
+.car-windshield { fill: url(#windshieldGrad); }
+.car-rearwin { fill: url(#rearwinGrad); }
+.car-sidewin { fill: url(#sidewinGrad); opacity: 0.92; }
+.car-wheel { fill: #0a0a0f; stroke: #3a3a4a; stroke-width: 1.2; }
+.car-rim { fill: #525262; }
+.car-rim-detail { fill: #323242; }
+.car-rim-center { fill: #1a1a24; stroke: #727282; stroke-width: 0.6; }
+.car-headlight { fill: #e8f4ff; filter: drop-shadow(0 0 5px #b0d8ff) drop-shadow(0 0 12px rgba(176,216,255,0.7)); }
+.car-headlight-beam { fill: rgba(200,220,255,0.18); }
+.car-taillight { fill: #ff3344; filter: drop-shadow(0 0 7px #ff3344) drop-shadow(0 0 15px rgba(255,51,68,0.6)); transition: filter 0.18s; }
+.car-taillight.braking { fill: #ff0011; filter: drop-shadow(0 0 15px #ff0011) drop-shadow(0 0 28px rgba(255,0,17,0.95)); }
+.car-taillight-inner { fill: #cc0011; opacity: 0.75; }
+.car-door-line { stroke: rgba(255,255,255,0.18); stroke-width: 1; fill: none; }
+.car-handle { fill: rgba(200,200,220,0.5); }
+.car-mirror { fill: var(--car-color, #1a1a24); stroke: #3a3a4a; stroke-width: 0.6; }
+.car-antenna { stroke: #4a4a5a; stroke-width: 1.2; fill: none; }
+.car-badge { fill: #c8c8d8; }
+.turn-signal { fill: #4a4a5a; transition: fill 0.12s; }
+.turn-signal.active {
+fill: var(--signal-orange);
+filter: drop-shadow(0 0 10px var(--signal-orange)) drop-shadow(0 0 20px rgba(255,152,0,0.95));
+animation: blink 0.14s infinite alternate;
+}
+@keyframes blink { from { opacity: 1; } to { opacity: 0.4; } }
+.npc-car { z-index: 45; bottom: -130px; transition: none; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.8)); }
+.speed-trail {
+position: absolute; width: 5px; height: 24px; background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+border-radius: 3px; pointer-events: none; z-index: 90; animation: trailFade 0.45s forwards;
+}
+@keyframes trailFade { to { opacity: 0; transform: translateY(50px) scaleY(1.8); } }
+.crash-anim { animation: shake 0.08s infinite, flash 0.4s forwards; }
+@keyframes shake { 0%,100%{margin-left:0} 25%{margin-left:-5px} 75%{margin-left:5px} }
+@keyframes flash { 0%{filter:brightness(1) drop-shadow(0 18px 30px rgba(0,0,0,0.95))} 50%{filter:brightness(2.4) saturate(1.4) drop-shadow(0 0 30px orange)} 100%{filter:brightness(0.35) drop-shadow(0 18px 30px rgba(0,0,0,0.95))} }
+.particle { position: absolute; width: 6px; height: 6px; background: #ffaa33; border-radius: 50%; pointer-events: none; z-index: 200; }
+
+/* TEMPORIZADOR */
+#level-timer {
+position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+background: rgba(20,20,30,0.92); border: 2px solid var(--neon-blue);
+border-radius: 30px; padding: 8px 25px; z-index: 1500;
+display: flex; align-items: center; gap: 10px;
+box-shadow: 0 0 20px rgba(0,210,255,0.4);
+}
+#level-timer.warning { border-color: var(--signal-orange); box-shadow: 0 0 20px rgba(255,152,0,0.6); }
+#level-timer.danger { border-color: var(--neon-red); box-shadow: 0 0 20px rgba(255,51,85,0.7); animation: pulseTimer 0.5s infinite; }
+@keyframes pulseTimer { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
+.timer-icon { font-size: 1.4em; }
+.timer-value { font-size: 1.5em; font-weight: 800; min-width: 45px; text-align: center; }
+.timer-label { font-size: 0.75em; color: #889; }
+
+/* GARAJE */
+#garage-menu .car-card {
+background: rgba(255,255,255,0.06); border-radius: 14px; padding: 12px;
+border: 1px solid rgba(255,255,255,0.12); text-align: center;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+#garage-menu .car-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+#garage-menu .car-preview {
+width: 60px; height: 90px; margin: 0 auto 10px; border-radius: 8px;
+background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+display: flex; align-items: center; justify-content: center;
+overflow: hidden; position: relative;
+}
+#garage-menu .car-preview svg { width: 90%; height: 90%; }
+#garage-menu .car-name { font-weight: 600; margin-bottom: 4px; font-size: 0.9em; }
+#garage-menu .car-price { font-size: 0.8em; color: var(--accent); margin-bottom: 8px; }
+#garage-menu .car-stats { font-size: 0.7em; color: #889; margin-bottom: 8px; }
+#garage-menu .btn-buy {
+width: 100%; padding: 6px; border: none; border-radius: 8px;
+font-size: 0.8em; font-weight: 600; cursor: pointer; transition: 0.2s;
+}
+#garage-menu .btn-buy.owned { background: var(--neon-green); color: #000; }
+#garage-menu .btn-buy.selected { background: var(--neon-blue); color: #000; }
+#garage-menu .btn-buy.locked { background: rgba(255,255,255,0.1); color: #889; }
+#garage-menu .btn-buy:not(.owned):not(.selected):hover { background: var(--neon-blue); color: #000; }
+
+/* UI */
+#progress-bar-wrap { width: 100%; height: 7px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; margin-bottom: 5px; }
+#progress-bar { height: 100%; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue)); border-radius: 5px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); box-shadow: 0 0 10px var(--neon-green); }
+#progress-label { font-size: 0.75em; color: #778; text-align: right; margin-bottom: 7px; }
+#ui {
+width: 400px; background: var(--ui-bg); color: var(--ui-text); padding: 20px;
+display: flex; flex-direction: column; gap: 12px; box-shadow: -10px 0 40px rgba(0,0,0,0.7);
+z-index: 1000; overflow-y: auto; border-left: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+}
+.stat-card { background: rgba(255,255,255,0.06); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+.btn-option {
+width: 100%; padding: 14px; margin: 5px 0; border: none; border-radius: 10px;
+background: rgba(255,255,255,0.09); color: var(--ui-text); font-size: 1em; font-weight: 600;
+cursor: pointer; transition: 0.25s; border: 1px solid rgba(255,255,255,0.12); text-align: left;
+display: flex; align-items: center; gap: 12px;
+}
+.btn-option:hover { background: var(--neon-blue); color: #000; transform: translateY(-2px); border-color: var(--neon-blue); box-shadow: 0 5px 15px rgba(0,210,255,0.4); }
+.btn-option.correct { background: var(--neon-green); color: #000; border-color: var(--neon-green); box-shadow: 0 5px 15px rgba(0,255,136,0.4); }
+.btn-option.wrong { background: var(--neon-red); color: #fff; border-color: var(--neon-red); box-shadow: 0 5px 15px rgba(255,51,85,0.4); }
+.btn-option .mini-sign { width: 30px; height: 30px; flex-shrink: 0; }
+.overlay {
+position: fixed; inset: 0; background: rgba(4,4,8,0.94); z-index: 5000;
+display: flex; flex-direction: column; align-items: center; justify-content: center;
+padding: 25px; backdrop-filter: blur(8px);
+}
+#timer-bar { height: 6px; background: var(--neon-blue); border-radius: 4px; width: 100%; transition: width 0.12s linear; box-shadow: 0 0 10px var(--neon-blue); }
+.hidden { display: none !important; }
+.level-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin: 15px 0; max-height: 300px; overflow-y: auto; padding: 5px; }
+.node {
+width: 45px; height: 45px; border-radius: 50%; border: 2.5px solid #2a2a35;
+display: flex; align-items: center; justify-content: center; font-weight: bold;
+cursor: not-allowed; opacity: 0.45; transition: 0.35s; background: rgba(255,255,255,0.04); font-size: 0.85em;
+}
+.node.unlocked { border-color: var(--neon-blue); opacity: 1; cursor: pointer; box-shadow: 0 0 12px var(--neon-blue); background: rgba(0,210,255,0.1); }
+.node.completed { border-color: var(--neon-green); background: rgba(0,255,136,0.15); box-shadow: 0 0 12px var(--neon-green); }
+#pause-btn, .touch-btn {
+position: absolute; background: rgba(15,15,22,0.8); color: white; border: 1px solid rgba(255,255,255,0.3);
+width: 50px; height: 50px; border-radius: 50%; cursor: pointer; z-index: 2000;
+font-size: 1.2em; transition: 0.25s; display: flex; align-items: center; justify-content: center;
+backdrop-filter: blur(5px);
+}
+#pause-btn { top: 20px; right: 415px; }
+.touch-btn { bottom: 28px; width: 62px; height: 62px; font-size: 1.5em; }
+.touch-btn.left { left: 20px; } .touch-btn.right { left: 92px; }
+#pause-btn:hover, .touch-btn:hover { background: var(--neon-blue); color: #000; transform: scale(1.12); border-color: var(--neon-blue); box-shadow: 0 0 20px var(--neon-blue); }
+#rule-tooltip {
+background: rgba(0,0,0,0.55); color: #ccc; padding: 10px; border-radius: 9px;
+font-size: 0.88em; margin-top: 10px; text-align: center; min-height: 40px;
+border: 1px solid rgba(255,255,255,0.1); transition: all 0.35s ease;
+}
+#rule-tooltip.revealed { background: rgba(0,210,255,0.18); border-color: var(--neon-blue); color: #fff; }
+#level-up-banner {
+position: absolute; top: -150px; left: 50%; transform: translateX(-50%); z-index: 3000;
+background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+border: 2.5px solid var(--neon-green); border-radius: 20px; padding: 16px 32px; text-align: center;
+white-space: nowrap; box-shadow: 0 0 35px rgba(0,255,136,0.5), 0 10px 40px rgba(0,0,0,0.85);
+transition: top 0.6s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; min-width: 280px;
+}
+#level-up-banner.show { top: 25px; }
+#level-up-banner .banner-stars { font-size: 1.4em; letter-spacing: 8px; margin-bottom: 5px; animation: starSpin 1.4s ease-in-out infinite alternate; }
+@keyframes starSpin { from { transform: scale(1); } to { transform: scale(1.15); } }
+#level-up-banner .banner-title { font-size: 1.2em; font-weight: 700; color: var(--neon-green); text-shadow: 0 0 15px rgba(0,255,136,0.9); letter-spacing: 1.5px; }
+#level-up-banner .banner-sub { font-size: 0.85em; color: #aad; margin-top: 4px; }
+.confetti-bit { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; z-index: 2990; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(100px) rotate(400deg); } }
+#save-indicator {
+position: fixed; bottom: 15px; right: 15px; z-index: 6000;
+background: rgba(0,255,136,0.18); color: var(--neon-green);
+padding: 8px 15px; border-radius: 22px; font-size: 0.78em;
+border: 1px solid var(--neon-green); opacity: 0; transition: opacity 0.35s;
+backdrop-filter: blur(5px);
+}
+#save-indicator.show { opacity: 1; }
+.close-btn {
+position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; border-radius: 50%;
+background: rgba(255,51,85,0.2); border: 2px solid var(--neon-red);
+color: var(--neon-red); font-size: 1.4em; font-weight: bold; cursor: pointer;
+display: flex; align-items: center; justify-content: center; transition: all 0.25s ease; z-index: 5010;
+}
+.close-btn:hover { background: var(--neon-red); color: #fff; transform: rotate(90deg) scale(1.1); box-shadow: 0 0 20px var(--neon-red); }
+#color-indicator { transition: all 0.3s ease; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 8px; background: rgba(255,255,255,0.03); border-radius: 10px; margin-bottom: 8px; }
+#color-indicator span { width: 12px; height: 12px; border-radius: 50%; transition: all 0.3s ease; }
+#color-indicator span:nth-child(1) { background: var(--sign-red); }
+#color-indicator span:nth-child(2) { background: var(--sign-yellow); }
+#color-indicator span:nth-child(3) { background: var(--sign-blue); }
+#color-indicator span:nth-child(4) { background: var(--sign-green); }
+#color-indicator span:nth-child(5) { background: var(--sign-orange); }
+#color-indicator span:nth-child(6) { background: var(--sign-brown); }
+#color-indicator span:nth-child(7) { background: var(--sign-purple); }
+#color-indicator span:nth-child(8) { background: var(--sign-cyan); }
+
+@media (max-width: 900px) {
+body { flex-direction: column; }
+#ui { width: 100%; height: 45%; order: 2; }
+#viewport { height: 55%; order: 1; }
+#pause-btn { right: 20px; }
+.touch-btn { display: flex; }
+.level-grid { grid-template-columns: repeat(6, 1fr); }
+#level-timer { top: 15px; padding: 6px 20px; }
+.timer-value { font-size: 1.3em; }
+}
+@media (min-width: 901px) { .touch-btn { display: none; } }
+</style>
+</head>
+<body class="moving">
+<svg style="position:absolute;width:0;height:0;">
+<defs>
+<linearGradient id="winGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a8ab5"/><stop offset="100%" stop-color="#2a5a80"/></linearGradient>
+<linearGradient id="windshieldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6a9bc4"/><stop offset="40%" stop-color="#3a6a94"/><stop offset="100%" stop-color="#1a3a54"/></linearGradient>
+<linearGradient id="rearwinGrad" x1="0%" y1="0" x2="0" y2="100%"><stop offset="0%" stop-color="#2a4a6a"/><stop offset="100%" stop-color="#1a2a3a"/></linearGradient>
+<linearGradient id="sidewinGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3a5a7a"/><stop offset="50%" stop-color="#2a4a6a"/><stop offset="100%" stop-color="#1a3a5a"/></linearGradient>
+</defs>
+</svg>
+<div id="level-timer" class="hidden"><span class="timer-icon">⏱️</span><span class="timer-value" id="timer-display">60</span><span class="timer-label">segundos</span></div>
+<button id="pause-btn" class="hidden" onclick="togglePause()">⏸</button>
+<button class="touch-btn left" onclick="changeLane(-1)">⬅️</button>
+<button class="touch-btn right" onclick="changeLane(1)">➡️</button>
+<div id="level-up-banner"><div class="banner-stars">⭐ ⭐ ⭐</div><div class="banner-title">¡¡FELICIDADES, PASASTE DE NIVEL!!</div><div class="banner-sub" id="banner-sub-text">Nivel completado · +50 💰</div></div>
+<div id="save-indicator">💾 Progreso guardado</div>
+<div id="roundabout" class="roundabout"><div class="roundabout-ring"></div><div class="roundabout-center">🔄</div></div>
+<div id="map-menu" class="overlay">
+<button class="close-btn" onclick="backToMap()">×</button>
+<h1 style="font-size:2.2em;margin-bottom:8px;color:#fff;">🇸🇻 SEÑAL CHALLENGE SV - 40 NIVELES</h1>
+<p style="color:var(--accent);font-size:1.1em;">💰 Monedas: <span id="map-coins">0</span></p>
+<p style="color:#889;font-size:0.95em;margin:10px 0;">🎯 <i>¡Aprende señales de tránsito de El Salvador!</i> <span id="progress-stats" style="color:var(--neon-blue);"></span></p>
+<div class="level-grid" id="level-nodes"></div>
+<div style="display:flex;gap:12px;margin-top:15px;flex-wrap:wrap;justify-content:center;">
+<button class="btn-option" style="width:130px;background:rgba(255,255,255,0.1);" onclick="toggleGarage(true)">🚗 GARAJE</button>
+<button class="btn-option" style="width:130px;background:rgba(255,255,255,0.06);" onclick="showManual()">📖 GUÍA SV</button>
+<button class="btn-option" style="width:160px;background:rgba(255,51,85,0.18);border-color:var(--neon-red);" onclick="resetProgress()">🔄 REINICIAR</button>
+</div>
+</div>
+<div id="pause-menu" class="overlay hidden">
+<button class="close-btn" onclick="togglePause()">×</button>
+<h1 style="font-size:2.4em;color:var(--neon-blue);margin-bottom:15px;">⏸ PAUSA</h1>
+<div style="width:240px;display:flex;flex-direction:column;gap:10px;">
+<button class="btn-option" style="background:var(--neon-blue);color:#000;" onclick="togglePause()">▶ REANUDAR</button>
+<button class="btn-option" onclick="retry()">🔄 REINICIAR NIVEL</button>
+<button class="btn-option" onclick="backToMap()">🗺️ MAPA</button>
+</div>
+</div>
+<div id="garage-menu" class="overlay hidden">
+<button class="close-btn" onclick="toggleGarage(false)">×</button>
+<div style="background:rgba(12,12,18,0.97);color:#eee;padding:25px;border-radius:20px;width:92%;max-width:650px;border:1px solid rgba(255,255,255,0.12);">
+<h2 style="margin-bottom:15px;display:flex;align-items:center;gap:10px;">🚗 FLOTA SALVADOREÑA</h2>
+<p style="color:#889;font-size:0.9em;margin-bottom:15px;">Compra vehículos con tus monedas. Cada auto tiene estadísticas únicas.</p>
+<div id="garage-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0;max-height:400px;overflow-y:auto;padding-right:5px;"></div>
+<div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;">
+<button class="btn-option" onclick="toggleGarage(false)" style="flex:1;background:var(--neon-blue);color:#000;">← VOLVER</button>
+<button class="btn-option" onclick="showCarDetails()" style="flex:1;background:rgba(255,255,255,0.1);">📊 ESTADÍSTICAS</button>
+</div>
+</div>
+</div>
+<div id="manual-menu" class="overlay hidden">
+<button class="close-btn" onclick="closeManual()">×</button>
+<div style="background:rgba(12,12,18,0.97);color:#eee;padding:25px;border-radius:20px;width:92%;max-width:650px;max-height:85vh;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);">
+<h2 style="margin-bottom:15px;display:flex;align-items:center;gap:10px;">🇸🇻 GUÍA DE SEÑALES - EL SALVADOR</h2>
+<p style="color:#999;font-size:0.95em;margin:0 0 18px;">Basado en el Reglamento de Tránsito Terrestre de El Salvador. ¡Aprende las formas y colores oficiales!</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.9em;margin-bottom:20px;">
+<div style="background:rgba(255,255,255,0.06);padding:10px;border-radius:9px;border-left:4px solid var(--sign-red);"><strong style="color:var(--sign-red);">🔴 Regulatorias</strong><br><small style="color:#aaa;">Círculo rojo: Prohibición<br>Círculo azul: Obligación</small></div>
+<div style="background:rgba(255,255,255,0.06);padding:10px;border-radius:9px;border-left:4px solid var(--sign-yellow);"><strong style="color:var(--sign-yellow);">🔺 Preventivas</strong><br><small style="color:#aaa;">Triángulo amarillo: Advertencia</small></div>
+<div style="background:rgba(255,255,255,0.06);padding:10px;border-radius:9px;border-left:4px solid var(--sign-red);"><strong style="color:var(--sign-red);">🛑 ALTO</strong><br><small style="color:#aaa;">Octógono rojo: Detención total</small></div>
+<div style="background:rgba(255,255,255,0.06);padding:10px;border-radius:9px;border-left:4px solid var(--sign-blue);"><strong style="color:var(--sign-blue);">◼️ Informativas</strong><br><small style="color:#aaa;">Rectángulo: Información turística</small></div>
+</div>
+<div id="manual-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.88em;"></div>
+<button class="btn-option" style="margin-top:20px;background:var(--neon-blue);color:#000;" onclick="closeManual()">¡ENTENDIDO! 🎮 JUGAR</button>
+</div>
+</div>
+<div id="game-over" class="overlay hidden">
+<button class="close-btn" onclick="backToMap()">×</button>
+<h1 style="font-size:2.9em;color:var(--neon-red);margin:0;">💥 ¡CHOQUE!</h1>
+<p id="fail-msg" style="font-size:1.05em;margin:15px 0;text-align:center;"></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+<button class="btn-option" style="width:135px;background:var(--neon-blue);color:#000;" onclick="retry()">🔄 REINTENTAR</button>
+<button class="btn-option" style="width:135px;" onclick="backToMap()">🗺️ MAPA</button>
+</div>
+</div>
+<div id="viewport">
+<div id="road-container"><div id="road"><div class="road-gloss"></div><div class="lane-divider left"></div><div class="lane-divider right"></div></div></div>
+<div class="sidewalk left"></div><div class="sidewalk right"></div>
+<div id="player-car" class="game-car"></div>
+<div id="rain-layer" class="rain-layer"></div>
+<div class="rain-mist"></div><div class="rain-on-lens"></div>
+<div class="hill-indicator">⛰️ CUESTA - Reduce velocidad</div>
+</div>
+<div id="ui">
+<div class="stat-card">
+<div style="display:flex;justify-content:space-between;font-weight:bold;"><span>NIVEL <span id="ui-lvl">1</span></span><span style="color:#ff4757;">❤️ <span id="ui-lives">3</span></span></div>
+<div style="font-size:0.85em;color:#778;margin:4px 0;">🇸🇻 <span id="map-name-display">San Salvador</span></div>
+<div style="font-size:1.5em;color:#f39c12;margin-top:4px;">💰 <span id="ui-coins">0</span></div>
+</div>
+<div id="color-indicator">
+<span id="color-dot-red" style="opacity:1;transform:scale(1.3);"></span>
+<span id="color-dot-yellow" style="opacity:0.3;"></span>
+<span id="color-dot-blue" style="opacity:0.3;"></span>
+<span id="color-dot-green" style="opacity:0.3;"></span>
+<span id="color-dot-orange" style="opacity:0.3;"></span>
+<span id="color-dot-brown" style="opacity:0.3;"></span>
+<span id="color-dot-purple" style="opacity:0.3;"></span>
+<span id="color-dot-cyan" style="opacity:0.3;"></span>
+</div>
+<div><div id="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div><div id="progress-label">0 / 5 respondidas</div></div>
+<div style="margin-bottom:5px;">
+<div style="display:flex;justify-content:space-between;font-size:0.78em;font-weight:bold;"><span>⏱️ TIEMPO</span><span id="combo-text" style="color:var(--neon-red);"></span></div>
+<div style="background:rgba(255,255,255,0.08);border-radius:7px;overflow:hidden;"><div id="timer-bar"></div></div>
+</div>
+<div id="signal-box" style="background:rgba(0,0,0,0.48);border-radius:16px;padding:14px;text-align:center;margin-bottom:8px;border:1px solid rgba(255,255,255,0.1);">
+<div id="signal-display" class="signal-display"></div>
+<div style="font-size:0.85em;color:#889;margin-top:8px;">¿Qué significa esta señal en El Salvador? 🔍</div>
+</div>
+<div id="options-box"></div>
+<div id="rule-tooltip">🎯 Selecciona la opción correcta para revelar la regla.</div>
+</div>
+
+<script>
+const SAVE_KEY = 'edutraffic_sv_save_v4'; const SAVE_VERSION = 4;
+function saveProgress() {
+const saveData = { version: SAVE_VERSION, lvl: state.lvl, lives: state.lives, coins: state.coins, unlocked: state.unlocked, currentSkin: state.currentSkin, owned: state.owned, completedLevels: state.completedLevels || [], timestamp: Date.now() };
+try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); showSaveIndicator(); } catch(e) { console.warn('No se pudo guardar:', e); }
+}
+function loadProgress() {
+try { const saved = localStorage.getItem(SAVE_KEY); if (!saved) return false; const data = JSON.parse(saved); if (data.version !== SAVE_VERSION) return false;
+state.lvl = data.lvl || 1; state.coins = data.coins || 0; state.unlocked = data.unlocked || 1;
+state.currentSkin = data.currentSkin || 'civic-sv'; state.owned = data.owned || ['civic-sv']; state.completedLevels = data.completedLevels || []; return true;
+} catch(e) { console.warn('Error cargando:', e); return false; }
+}
+function showSaveIndicator() { const ind = document.getElementById('save-indicator'); ind.classList.add('show'); setTimeout(() => ind.classList.remove('show'), 2000); }
+window.addEventListener('beforeunload', saveProgress); setInterval(saveProgress, 30000);
+function resetProgress() { if (confirm('⚠️ ¿Borrar todo el progreso?')) { localStorage.removeItem(SAVE_KEY); location.reload(); } }
+
+let levelTimer = null; let levelTimeRemaining = 60;
+function startLevelTimer() {
+levelTimeRemaining = 60;
+const timerEl = document.getElementById('level-timer'); const displayEl = document.getElementById('timer-display');
+timerEl.classList.remove('hidden', 'warning', 'danger'); displayEl.textContent = levelTimeRemaining;
+clearInterval(levelTimer);
+levelTimer = setInterval(() => {
+if (state.isPaused || state.isCrashing) return;
+levelTimeRemaining--; displayEl.textContent = levelTimeRemaining;
+if (levelTimeRemaining <= 10) { timerEl.classList.add('danger'); } 
+else if (levelTimeRemaining <= 20) { timerEl.classList.add('warning'); timerEl.classList.remove('danger'); } 
+else { timerEl.classList.remove('warning', 'danger'); }
+if (levelTimeRemaining <= 0) { clearInterval(levelTimer); crash("⏱️ ¡Se acabó el tiempo! Responde más rápido."); }
+}, 1000);
+}
+function stopLevelTimer() { clearInterval(levelTimer); document.getElementById('level-timer').classList.add('hidden'); }
+
+class RainSystem {
+constructor(vp) { this.viewport = vp; this.rainLayer = document.getElementById('rain-layer'); this.isActive = false; this.maxDrops = 150; this.dropPool = []; this.animationFrame = null; this.windStrength = 0; }
+start(intensity = 1) { if (this.isActive) return; this.isActive = true; this.windStrength = Math.random() * 10 - 5; for (let i = 0; i < this.maxDrops; i++) this.createDrop(i); this.animate(); }
+stop() { this.isActive = false; if (this.animationFrame) cancelAnimationFrame(this.animationFrame); this.dropPool.forEach(d => { if (d.element?.parentNode) d.element.parentNode.removeChild(d.element); }); this.dropPool = []; }
+createDrop(index) {
+const drop = document.createElement('div'); drop.className = 'raindrop';
+const size = Math.random(); if (size > 0.7) drop.classList.add('large'); else if (size < 0.3) drop.classList.add('small');
+drop.style.left = (Math.random() * 100) + '%'; const duration = 0.4 + Math.random() * 0.5;
+drop.style.setProperty('--fall-duration', duration + 's'); drop.style.animationDelay = Math.random() * 2 + 's';
+drop.style.animationDuration = duration + 's'; drop.style.opacity = 0.3 + Math.random() * 0.5;
+this.rainLayer.appendChild(drop); this.dropPool[index] = { element: drop, x: Math.random() * 100, speed: 1 / duration, offset: Math.random() * 1000 };
+}
+animate() { if (!this.isActive) return; if (Math.abs(this.windStrength) > 2) this.rainLayer.parentElement.classList.add('windy'); else this.rainLayer.parentElement.classList.remove('windy'); this.dropPool.forEach((drop, i) => { if (drop.element && !drop.element.isConnected) this.resetDrop(drop, i); }); this.animationFrame = requestAnimationFrame(() => this.animate()); }
+resetDrop(drop, index) { drop.x = Math.random() * 100; drop.element.style.left = drop.x + '%'; const duration = 0.4 + Math.random() * 0.5; drop.element.style.setProperty('--fall-duration', duration + 's'); drop.element.style.animationDuration = duration + 's'; drop.element.style.animation = 'none'; drop.element.offsetHeight; drop.element.style.animation = `raindropFall ${duration}s linear forwards`; if (!drop.element.parentNode) this.rainLayer.appendChild(drop.element); }
+setIntensity(level) { const intensity = Math.min(1 + level * 0.12, 2.5); this.maxDrops = Math.floor(100 * intensity); if (this.isActive) { while (this.dropPool.length < this.maxDrops) this.createDrop(this.dropPool.length); } }
+}
+
+const PedestrianSVG = `<svg viewBox="0 0 40 60" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="10" r="7" fill="#e0c9a6"/><rect x="13" y="18" width="14" height="22" rx="2" fill="#3498db"/><path d="M15 40 L10 58 M25 40 L30 58" stroke="#2c3e50" stroke-width="3.5" stroke-linecap="round"/><path d="M13 26 L6 34 M27 26 L34 34" stroke="#3498db" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+class PedestrianSystem {
+constructor(vp) { this.viewport = vp; this.pedestrians = []; this.maxPedestrians = 4; this.spawnInterval = null; }
+spawn(side = 'left') {
+if (this.pedestrians.length >= this.maxPedestrians || state.isPaused || state.isCrashing) return;
+const ped = document.createElement('div'); ped.className = 'pedestrian'; ped.innerHTML = PedestrianSVG;
+const sidewalkOffset = side === 'left' ? -215 : 215;
+ped.style.cssText = `position: absolute; width: 32px; height: 56px; left: calc(50% + ${sidewalkOffset}px); bottom: -70px; z-index: 15; transform: scaleX(${side === 'right' ? -1 : 1});`;
+const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c'];
+ped.querySelector('rect').setAttribute('fill', colors[Math.floor(Math.random() * colors.length)]);
+this.viewport.appendChild(ped); const direction = Math.random() > 0.5 ? 'up' : 'down';
+ped.classList.add(direction === 'up' ? 'walking-up' : 'walking-down');
+let yPos = direction === 'up' ? -70 : window.innerHeight + 70; const speed = 0.45 + Math.random() * 0.45;
+const walkInterval = setInterval(() => {
+if (state.isPaused || state.isCrashing) return; yPos += direction === 'up' ? speed : -speed; ped.style.bottom = yPos + 'px';
+if ((direction === 'up' && yPos > window.innerHeight + 70) || (direction === 'down' && yPos < -70)) { clearInterval(walkInterval); ped.remove(); this.pedestrians = this.pedestrians.filter(p => p.el !== ped); }
+}, 16); this.pedestrians.push({ el: ped, side, interval: walkInterval, y: yPos });
+}
+startSpawning() { this.spawnInterval = setInterval(() => { if (Math.random() < 0.38) { const side = Math.random() > 0.5 ? 'left' : 'right'; this.spawn(side); } }, 2300); }
+stopSpawning() { if (this.spawnInterval) { clearInterval(this.spawnInterval); this.spawnInterval = null; } }
+clear() { this.stopSpawning(); this.pedestrians.forEach(p => { clearInterval(p.interval); p.el?.remove(); }); this.pedestrians = []; }
+}
+
+const SignSVG = {
+pedestrian: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="22" r="11" fill="#000" stroke="#333" stroke-width="1"/><path d="M50 33 L50 58 M38 45 L62 45 M42 58 L32 82 M58 58 L68 82" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="20" r="2" fill="#fff"/><circle cx="54" cy="20" r="2" fill="#fff"/></svg>`,
+bike: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="26" cy="72" r="16" fill="none" stroke="#000" stroke-width="5.5"/><circle cx="74" cy="72" r="16" fill="none" stroke="#000" stroke-width="5.5"/><circle cx="26" cy="72" r="4" fill="#000"/><circle cx="74" cy="72" r="4" fill="#000"/><path d="M26 72 L38 48 L58 48 L74 72 M38 48 L38 32 L48 32" stroke="#000" stroke-width="5.5" stroke-linecap="round" fill="none"/></svg>`,
+car: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M15 60 L25 40 L75 40 L85 60 L85 75 L15 75 Z" fill="none" stroke="#000" stroke-width="6"/><circle cx="30" cy="75" r="10" fill="none" stroke="#000" stroke-width="5"/><circle cx="70" cy="75" r="10" fill="none" stroke="#000" stroke-width="5"/></svg>`,
+truck: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="45" width="60" height="30" fill="none" stroke="#000" stroke-width="5"/><rect x="70" y="55" width="20" height="20" fill="none" stroke="#000" stroke-width="5"/><circle cx="30" cy="75" r="8" fill="none" stroke="#000" stroke-width="4"/><circle cx="80" cy="75" r="8" fill="none" stroke="#000" stroke-width="4"/></svg>`,
+deer: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 70 Q35 50 50 45 Q65 50 70 70 M45 45 L40 25 M55 45 L60 25" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="40" r="5" fill="#000"/></svg>`,
+curve: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 78 Q45 78 45 52 Q45 26 78 26" stroke="#000" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M70 18 L78 26 L70 34" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+arrowUp: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 15 L85 60 L65 60 L65 85 L35 85 L35 60 L15 60 Z" fill="#000"/></svg>`,
+arrowLeft: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M15 50 L60 15 L60 35 L85 35 L85 65 L60 65 L60 85 Z" fill="#000"/></svg>`,
+arrowRight: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M85 50 L40 15 L40 35 L15 35 L15 65 L40 65 L40 85 Z" fill="#000"/></svg>`,
+train: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="30" width="60" height="40" rx="5" fill="none" stroke="#000" stroke-width="5"/><circle cx="35" cy="70" r="8" fill="none" stroke="#000" stroke-width="4"/><circle cx="65" cy="70" r="8" fill="none" stroke="#000" stroke-width="4"/><rect x="45" y="20" width="10" height="15" fill="#000"/></svg>`,
+wind: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 30 Q40 20 60 30 T100 30 M20 50 Q40 40 60 50 T100 50 M20 70 Q40 60 60 70 T100 70" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+snow: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 10 L50 90 M15 30 L85 70 M85 30 L15 70" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="none" stroke="#000" stroke-width="3"/></svg>`,
+rain: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 20 Q50 5 80 20" stroke="#000" stroke-width="4" fill="none"/><path d="M30 40 L25 60 M50 35 L45 55 M70 40 L65 60" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>`,
+rock: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 70 L40 40 L60 30 L75 50 L70 70 Z" fill="none" stroke="#000" stroke-width="5"/><path d="M45 55 L55 45" stroke="#000" stroke-width="3"/></svg>`,
+school: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="40" width="60" height="40" fill="none" stroke="#000" stroke-width="4"/><polygon points="50,20 15,45 85,45" fill="none" stroke="#000" stroke-width="4"/><rect x="40" y="55" width="20" height="25" fill="#000"/></svg>`,
+hospital: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="20" width="30" height="60" fill="#000"/><rect x="20" y="35" width="60" height="30" fill="#000"/></svg>`,
+fuel: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="30" width="30" height="50" rx="3" fill="none" stroke="#000" stroke-width="5"/><path d="M55 45 L75 45 L75 35" stroke="#000" stroke-width="5" fill="none"/><circle cx="75" cy="30" r="5" fill="#000"/></svg>`,
+tunnel: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 70 Q50 20 80 70 L80 85 L20 85 Z" fill="none" stroke="#000" stroke-width="5"/><circle cx="50" cy="55" r="8" fill="#000"/></svg>`,
+bridge: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M15 60 Q50 30 85 60" stroke="#000" stroke-width="6" fill="none"/><path d="M20 75 L80 75" stroke="#000" stroke-width="4"/><circle cx="35" cy="75" r="5" fill="none" stroke="#000"/><circle cx="65" cy="75" r="5" fill="none" stroke="#000"/></svg>`,
+speed50: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="38" fill="none" stroke="#000" stroke-width="7"/><text x="50" y="62" font-family="Arial Black, sans-serif" font-size="36" font-weight="900" text-anchor="middle" fill="#000">50</text></svg>`,
+speed30: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="38" fill="none" stroke="#000" stroke-width="7"/><text x="50" y="62" font-family="Arial Black, sans-serif" font-size="36" font-weight="900" text-anchor="middle" fill="#000">30</text></svg>`,
+noEntry: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#C60C30" stroke="#fff" stroke-width="5"/><rect x="15" y="42" width="70" height="16" fill="#fff"/></svg>`,
+noOvertake: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M25 35 L75 65 M30 65 L70 35" stroke="#C60C30" stroke-width="8"/></svg>`,
+parking: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="25" width="60" height="50" rx="5" fill="#fff" stroke="#005EB8" stroke-width="5"/><text x="50" y="62" font-size="32" font-weight="bold" text-anchor="middle" fill="#005EB8">P</text></svg>`,
+rest: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="35" r="15" fill="none" stroke="#000" stroke-width="4"/><path d="M35 55 L65 55 M30 70 L70 70" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>`,
+crosswalk: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="25" width="60" height="50" fill="#fff" stroke="#000" stroke-width="3"/><path d="M25 35 L75 35 M25 45 L75 45 M25 55 L75 55 M25 65 L75 65" stroke="#000" stroke-width="3"/></svg>`,
+merge: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 70 L50 50 L80 30" stroke="#000" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 50 L50 30" stroke="#000" stroke-width="6" fill="none"/></svg>`,
+roundabout: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="30" fill="none" stroke="#000" stroke-width="4"/><path d="M50 30 A20 20 0 1 1 50 70" stroke="#000" stroke-width="4" fill="none"/></svg>`,
+slippery: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M25 65 Q40 50 55 60 T85 45" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M20 75 L30 65 M45 70 L55 60 M70 55 L80 45" stroke="#000" stroke-width="3"/></svg>`,
+narrow: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 30 L20 70 M80 30 L80 70 M30 30 L70 50 L30 70" stroke="#000" stroke-width="4" fill="none"/></svg>`,
+bump: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 70 Q35 50 50 60 Q65 70 80 55" stroke="#000" stroke-width="5" fill="none"/><path d="M20 75 L80 75" stroke="#000" stroke-width="3"/></svg>`,
+children: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="35" cy="30" r="10" fill="#000"/><circle cx="65" cy="35" r="8" fill="#000"/><path d="M35 40 L35 65 M25 55 L45 55 M65 43 L65 65 M57 55 L73 55" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>`,
+ambulance: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="40" width="70" height="35" rx="5" fill="none" stroke="#000" stroke-width="4"/><circle cx="30" cy="75" r="8" fill="none" stroke="#000" stroke-width="3"/><circle cx="70" cy="75" r="8" fill="none" stroke="#000" stroke-width="3"/><rect x="40" y="45" width="20" height="20" fill="#C60C30"/><text x="50" y="61" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text></svg>`,
+fire: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 20 Q60 40 55 55 Q65 65 50 80 Q35 65 45 55 Q40 40 50 20" fill="#C60C30"/><path d="M50 35 Q55 45 50 55 Q45 45 50 35" fill="#FFD320"/></svg>`,
+police: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,15 70,40 60,85 40,85 30,40" fill="#005EB8" stroke="#000" stroke-width="2"/><circle cx="50" cy="50" r="15" fill="#fff"/><text x="50" y="57" font-size="20" font-weight="bold" text-anchor="middle" fill="#005EB8">P</text></svg>`,
+customs: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="30" width="50" height="50" fill="none" stroke="#000" stroke-width="5"/><path d="M35 45 L65 65 M35 65 L65 45" stroke="#C60C30" stroke-width="6"/></svg>`,
+airport: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 50 L80 50 M50 20 L50 80 M30 30 L70 70 M70 30 L30 70" stroke="#000" stroke-width="3"/><circle cx="50" cy="50" r="20" fill="none" stroke="#005EB8" stroke-width="4"/></svg>`,
+ferry: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 60 Q50 70 80 60 L80 75 L20 75 Z" fill="none" stroke="#000" stroke-width="4"/><rect x="35" y="40" width="30" height="20" fill="none" stroke="#000" stroke-width="3"/></svg>`,
+mountain: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 70 L40 30 L60 50 L80 25 L90 70 Z" fill="none" stroke="#000" stroke-width="4"/><path d="M50 40 L55 35 M55 40 L50 35" stroke="#000" stroke-width="2"/></svg>`,
+beach: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 70 Q50 60 80 70" stroke="#000" stroke-width="3" fill="none"/><circle cx="75" cy="30" r="12" fill="#FFD320" stroke="#000" stroke-width="2"/><path d="M60 50 L70 40 L80 50" stroke="#000" stroke-width="2" fill="#fff"/></svg>`,
+camping: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 70 L50 30 L70 70 Z" fill="none" stroke="#000" stroke-width="4"/><path d="M50 30 L50 70" stroke="#000" stroke-width="3"/><circle cx="50" cy="20" r="5" fill="#FFD320"/></svg>`,
+phone: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="25" width="30" height="50" rx="3" fill="none" stroke="#000" stroke-width="4"/><circle cx="50" cy="65" r="5" fill="#000"/><rect x="42" y="35" width="16" height="20" fill="#005EB8"/></svg>`,
+firstAid: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><rect x="40" y="25" width="20" height="50" fill="#C60C30"/><rect x="25" y="40" width="50" height="20" fill="#C60C30"/></svg>`,
+restaurant: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M35 25 L35 75 M30 35 L40 35 M30 50 L40 50" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M60 25 Q75 35 65 50 Q75 65 60 75" stroke="#000" stroke-width="4" fill="none"/></svg>`,
+hotel: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="30" width="50" height="45" fill="none" stroke="#000" stroke-width="4"/><path d="M35 40 L65 40 M35 50 L65 50 M35 60 L65 60" stroke="#000" stroke-width="2"/><rect x="45" y="65" width="10" height="10" fill="#005EB8"/></svg>`,
+viewpoint: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="40" r="15" fill="none" stroke="#000" stroke-width="4"/><path d="M30 70 L70 70 M40 55 L60 55" stroke="#000" stroke-width="4"/><path d="M45 70 L45 85 M55 70 L55 85" stroke="#000" stroke-width="3"/></svg>`,
+museum: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="45" width="60" height="30" fill="none" stroke="#000" stroke-width="4"/><polygon points="50,25 30,45 70,45" fill="none" stroke="#000" stroke-width="4"/><rect x="40" y="55" width="20" height="20" fill="#6F4E37"/></svg>`,
+church: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="40" width="20" height="35" fill="none" stroke="#000" stroke-width="3"/><rect x="30" y="55" width="40" height="20" fill="none" stroke="#000" stroke-width="3"/><polygon points="50,20 40,40 60,40" fill="none" stroke="#000" stroke-width="3"/><line x1="50" y1="10" x2="50" y2="25" stroke="#000" stroke-width="3"/><line x1="45" y1="15" x2="55" y2="15" stroke="#000" stroke-width="3"/></svg>`,
+factory: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="45" width="50" height="30" fill="none" stroke="#000" stroke-width="4"/><rect x="35" y="30" width="12" height="15" fill="none" stroke="#000" stroke-width="3"/><rect x="53" y="35" width="12" height="10" fill="none" stroke="#000" stroke-width="3"/><path d="M40 30 Q40 20 45 15 M58 35 Q58 25 63 20" stroke="#000" stroke-width="2" fill="none"/></svg>`,
+farm: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,20 25,45 75,45" fill="none" stroke="#000" stroke-width="4"/><rect x="35" y="45" width="30" height="30" fill="none" stroke="#000" stroke-width="4"/><circle cx="50" cy="60" r="8" fill="none" stroke="#000" stroke-width="3"/></svg>`,
+village: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="50" width="25" height="25" fill="none" stroke="#000" stroke-width="3"/><rect x="42" y="40" width="25" height="35" fill="none" stroke="#000" stroke-width="3"/><rect x="65" y="55" width="20" height="20" fill="none" stroke="#000" stroke-width="3"/><polygon points="32,50 32,40 45,45" fill="none" stroke="#000" stroke-width="2"/><polygon points="54,40 54,30 67,35" fill="none" stroke="#000" stroke-width="2"/></svg>`,
+city: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="50" width="20" height="25" fill="#005EB8"/><rect x="40" y="30" width="20" height="45" fill="#005EB8"/><rect x="65" y="45" width="20" height="30" fill="#005EB8"/><rect x="20" y="55" width="10" height="5" fill="#fff"/><rect x="45" y="35" width="10" height="5" fill="#fff"/><rect x="45" y="50" width="10" height="5" fill="#fff"/><rect x="70" y="50" width="10" height="5" fill="#fff"/></svg>`,
+endCity: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="50" width="70" height="25" fill="#fff" stroke="#000" stroke-width="3"/><text x="50" y="68" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">FIN</text><line x1="20" y1="55" x2="80" y2="70" stroke="#C60C30" stroke-width="4"/></svg>`,
+oneWay: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="35" width="80" height="30" fill="#005EB8" rx="3"/><path d="M25 50 L75 50 M65 40 L75 50 L65 60" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+twoWay: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M30 35 L30 65 M70 35 L70 65" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M25 50 L35 50 M65 50 L75 50" stroke="#000" stroke-width="4"/></svg>`,
+keepRight: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="20" width="10" height="60" fill="#000"/><path d="M25 50 L40 35 L40 65 Z" fill="#005EB8"/></svg>`,
+keepLeft: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="20" width="10" height="60" fill="#000"/><path d="M75 50 L60 35 L60 65 Z" fill="#005EB8"/></svg>`,
+noHorn: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M30 50 Q40 40 50 45 Q60 50 70 45" stroke="#000" stroke-width="4" fill="none"/><path d="M35 55 L65 45" stroke="#C60C30" stroke-width="6"/></svg>`,
+noParking: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><text x="50" y="62" font-size="32" font-weight="bold" text-anchor="middle" fill="#005EB8">P</text><path d="M30 30 L70 70" stroke="#C60C30" stroke-width="6"/></svg>`,
+noStopping: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#FFD320" stroke="#000" stroke-width="4"/><path d="M30 30 L70 70 M30 70 L70 30" stroke="#C60C30" stroke-width="6"/></svg>`,
+weightLimit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><text x="50" y="45" font-size="20" font-weight="bold" text-anchor="middle" fill="#000">T</text><text x="50" y="68" font-size="28" font-weight="bold" text-anchor="middle" fill="#000">3.5</text></svg>`,
+heightLimit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="25" width="50" height="50" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M35 35 L65 65 M35 65 L65 35" stroke="#C60C30" stroke-width="6"/></svg>`,
+widthLimit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="35" width="50" height="30" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M35 45 L65 55 M35 55 L65 45" stroke="#C60C30" stroke-width="6"/></svg>`,
+lengthLimit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="40" width="60" height="20" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M30 50 L70 50" stroke="#C60C30" stroke-width="4"/><text x="50" y="72" font-size="16" font-weight="bold" text-anchor="middle" fill="#000">12m</text></svg>`,
+minSpeed: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#005EB8" stroke="#fff" stroke-width="6"/><text x="50" y="60" font-size="30" font-weight="bold" text-anchor="middle" fill="#fff">40</text></svg>`,
+endLimit: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#000" stroke-width="4"/><text x="50" y="60" font-size="28" font-weight="bold" text-anchor="middle" fill="#000">50</text><path d="M30 30 L70 70" stroke="#000" stroke-width="3" stroke-dasharray="5,3"/></svg>`,
+pedestrianCrossing: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="25" width="60" height="50" fill="#005EB8"/><circle cx="50" cy="40" r="10" fill="#fff"/><path d="M40 55 L60 55 M35 65 L65 65 M30 75 L70 75" stroke="#fff" stroke-width="4"/></svg>`,
+busLane: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="35" width="60" height="40" fill="#fff" stroke="#005EB8" stroke-width="4"/><text x="50" y="62" font-size="24" font-weight="bold" text-anchor="middle" fill="#005EB8">BUS</text></svg>`,
+bikeLane: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="35" width="60" height="40" fill="#005EB8"/><path d="M35 55 Q45 45 55 55 M30 65 L70 65" stroke="#fff" stroke-width="4" fill="none"/></svg>`,
+emergencyLane: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="35" width="60" height="40" fill="#FFD320" stroke="#000" stroke-width="3"/><text x="50" y="52" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">EMERGENCIA</text><path d="M40 60 L60 60" stroke="#000" stroke-width="2"/></svg>`,
+toll: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="30" width="50" height="45" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="50" cy="45" r="12" fill="#FFD320" stroke="#000" stroke-width="2"/><path d="M35 60 L65 60" stroke="#000" stroke-width="3"/><text x="50" y="75" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">PEAJE</text></svg>`,
+checkpoint: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="40" width="40" height="35" fill="#fff" stroke="#C60C30" stroke-width="4"/><path d="M25 55 L75 55" stroke="#C60C30" stroke-width="5"/><circle cx="50" cy="55" r="8" fill="#C60C30"/></svg>`,
+border: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 30 L80 30 M20 70 L80 70" stroke="#000" stroke-width="4"/><rect x="35" y="30" width="30" height="40" fill="#fff" stroke="#005EB8" stroke-width="3"/><text x="50" y="55" font-size="12" font-weight="bold" text-anchor="middle" fill="#005EB8">FRONTERA</text></svg>`,
+danger: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 15 L85 70 L15 70 Z" fill="#FFD320" stroke="#000" stroke-width="4"/><text x="50" y="60" font-size="40" font-weight="bold" text-anchor="middle" fill="#000">!</text></svg>`,
+generalWarning: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 15 L85 70 L15 70 Z" fill="#FFD320" stroke="#000" stroke-width="4"/><circle cx="50" cy="45" r="8" fill="#000"/><path d="M50 55 L50 70" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>`,
+svBusStop: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="30" width="60" height="45" fill="#005EB8" rx="5"/><text x="50" y="58" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">BUS</text><path d="M30 70 L70 70" stroke="#fff" stroke-width="3"/></svg>`,
+svTaxi: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="35" width="60" height="35" fill="#FFD320" rx="5"/><text x="50" y="58" font-size="20" font-weight="bold" text-anchor="middle" fill="#000">TAXI</text><path d="M30 65 L70 65" stroke="#000" stroke-width="2"/></svg>`,
+svSchoolZone: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 15 L85 70 L15 70 Z" fill="#FFD320" stroke="#000" stroke-width="4"/><text x="50" y="55" font-size="14" font-weight="bold" text-anchor="middle" fill="#000">ZONA</text><text x="50" y="72" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">ESCOLAR</text></svg>`,
+svHospitalZone: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 15 L85 70 L15 70 Z" fill="#FFD320" stroke="#000" stroke-width="4"/><rect x="35" y="30" width="30" height="40" fill="#fff" stroke="#C60C30" stroke-width="3"/><text x="50" y="55" font-size="24" font-weight="bold" text-anchor="middle" fill="#C60C30">+</text></svg>`,
+svNoHornZone: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#C60C30" stroke-width="6"/><path d="M30 45 Q40 35 50 40 Q60 45 70 40" stroke="#000" stroke-width="4" fill="none"/><path d="M35 55 L65 45" stroke="#C60C30" stroke-width="6"/><text x="50" y="82" font-size="8" font-weight="bold" text-anchor="middle" fill="#000">ZONA SILENCIO</text></svg>`,
+svTouristInfo: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="25" width="70" height="55" fill="#6F4E37" rx="5"/><text x="50" y="45" font-size="16" font-weight="bold" text-anchor="middle" fill="#fff">INFO</text><text x="50" y="65" font-size="12" text-anchor="middle" fill="#fff">TURÍSTICA</text><circle cx="50" cy="82" r="8" fill="#FFD320"/></svg>`,
+svBeachAccess: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="30" width="70" height="45" fill="#007A33" rx="5"/><path d="M25 65 Q50 55 75 65" stroke="#fff" stroke-width="3" fill="none"/><circle cx="75" cy="40" r="8" fill="#FFD320" stroke="#fff" stroke-width="2"/><text x="45" y="50" font-size="10" font-weight="bold" text-anchor="middle" fill="#fff">PLAYA</text></svg>`,
+svMountainPass: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="30" width="70" height="45" fill="#6F4E37" rx="5"/><path d="M25 60 L40 40 L55 50 L70 35 L80 60" stroke="#fff" stroke-width="3" fill="none"/><text x="50" y="75" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PASO MONTAÑA</text></svg>`,
+svCoffeeRoute: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="30" width="70" height="45" fill="#6F4E37" rx="5"/><path d="M30 45 Q40 35 50 45 T70 45" stroke="#fff" stroke-width="2" fill="none"/><circle cx="35" cy="55" r="5" fill="#8B4513"/><circle cx="50" cy="60" r="6" fill="#8B4513"/><circle cx="65" cy="55" r="5" fill="#8B4513"/><text x="50" y="75" font-size="8" font-weight="bold" text-anchor="middle" fill="#fff">RUTA DEL CAFÉ</text></svg>`,
+svVolcano: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="30" width="70" height="45" fill="#6F4E37" rx="5"/><path d="M30 60 L45 35 L60 50 L75 40 L80 60 Z" fill="#8B4513" stroke="#fff" stroke-width="2"/><path d="M48 38 L52 32 L56 38" stroke="#ff6b6b" stroke-width="2" fill="none"/><text x="50" y="75" font-size="8" font-weight="bold" text-anchor="middle" fill="#fff">VOLCÁN</text></svg>`,
+svArchaeological: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="30" width="70" height="45" fill="#6F4E37" rx="5"/><path d="M30 55 L40 40 L60 40 L70 55 M40 40 L40 30 L60 30 L60 40" stroke="#fff" stroke-width="2" fill="none"/><text x="50" y="75" font-size="8" font-weight="bold" text-anchor="middle" fill="#fff">ARQUEOLÓGICO</text></svg>`,
+svBorderCrossing: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="25" width="60" height="50" fill="#005EB8" rx="5"/><path d="M30 40 L70 40 M30 50 L70 50 M30 60 L70 60" stroke="#fff" stroke-width="2"/><text x="50" y="75" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">FRONTERA</text></svg>`
+};
+
+function createSVCarSVG(color, model) {
+const badge = model === 'civic-sv' ? 'CIVIC' : model === 'corolla-sv' ? 'COROLLA' : model === 'mazda-sv' ? 'MAZDA' : model === 'hyundai-sv' ? 'HYUNDAI' : model === 'kia-sv' ? 'KIA' : model === 'nissan-sv' ? 'NISSAN' : model === 'vw-sv' ? 'VW' : model === 'ford-sv' ? 'FORD' : model === 'chevy-sv' ? 'CHEVY' : model === 'mitsubishi-sv' ? 'MITSUBISHI' : model === 'suzuki-sv' ? 'SUZUKI' : model === 'honda-cr-sv' ? 'CR-V' : model === 'toyota-rav-sv' ? 'RAV4' : model === 'mazda-cx-sv' ? 'CX-5' : model === 'hyundai-tuc-sv' ? 'TUCSON' : model === 'ford-ranger-sv' ? 'RANGER' : model === 'chevy-suburban-sv' ? 'SUBURBAN' : model === 'tesla-sv' ? 'TESLA' : 'SV';
+return `<svg viewBox="0 0 72 120" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="36" cy="112" rx="32" ry="7" fill="rgba(0,0,0,0.45)" filter="blur(4px)"/>
+<path class="car-body" d="M14,12 Q10,12 8,18 L6,44 Q6,55 10,66 L12,88 Q14,104 25,110 L47,110 Q58,104 60,88 L62,66 Q66,55 66,44 L64,18 Q62,12 58,12 Z"/>
+<path class="car-body-highlight" d="M16,16 Q14,18 13,24 L12,41 Q12,49 15,58 L16,78 Q17,89 22,96 L50,96 Q55,89 56,78 L57,58 Q60,49 60,41 L59,24 Q58,18 56,16 Z"/>
+<path class="car-body-shadow" d="M22,100 Q26,105 36,107 Q46,105 50,100 L48,92 Q43,89 36,89 Q29,89 24,92 Z"/>
+<path class="car-door-line" d="M20,51 L20,81 M52,51 L52,81 M22,65 L50,65"/>
+<rect class="car-handle" x="18" y="62" width="4" height="2" rx="1"/>
+<rect class="car-handle" x="50" y="62" width="4" height="2" rx="1"/>
+<path class="car-roof" d="M20,46 Q18,46 17,51 L16,71 Q16,76 20,78 L52,78 Q56,76 56,71 L55,51 Q54,46 52,46 Z" fill="#0a0a12"/>
+<path class="car-windshield" d="M22,48 L50,48 L52,61 L20,61 Z"/>
+<path class="car-rearwin" d="M24,74 L48,74 L50,83 L22,83 Z"/>
+<rect class="car-sidewin" x="18" y="52" width="4" height="20" rx="1"/>
+<rect class="car-sidewin" x="50" y="52" width="4" height="20" rx="1"/>
+<path class="car-headlight" d="M12,16 L20,18 L18,25 L10,22 Z"/>
+<path class="car-headlight" d="M60,16 L52,18 L54,25 L62,22 Z"/>
+<path class="car-headlight-beam" d="M14,20 L28,20 L26,27 L12,24 Z"/>
+<path class="car-headlight-beam" d="M58,20 L44,20 L46,27 L60,24 Z"/>
+<rect class="car-taillight" x="16" y="101" width="40" height="5" rx="2"/>
+<rect class="car-taillight-inner" x="20" y="103" width="32" height="1.5" rx="0.5"/>
+<rect class="car-wheel" x="8" y="31" width="12" height="21" rx="3"/>
+<rect class="car-rim" x="10" y="34" width="8" height="15" rx="2"/>
+<rect class="car-rim-detail" x="11" y="36" width="6" height="11" rx="1"/>
+<circle class="car-rim-center" cx="13" cy="41" r="2"/>
+<rect class="car-wheel" x="52" y="31" width="12" height="21" rx="3"/>
+<rect class="car-rim" x="54" y="34" width="8" height="15" rx="2"/>
+<rect class="car-rim-detail" x="55" y="36" width="6" height="11" rx="1"/>
+<circle class="car-rim-center" cx="59" cy="41" r="2"/>
+<rect class="car-wheel" x="8" y="76" width="12" height="21" rx="3"/>
+<rect class="car-rim" x="10" y="79" width="8" height="15" rx="2"/>
+<rect class="car-rim-detail" x="11" y="81" width="6" height="11" rx="1"/>
+<circle class="car-rim-center" cx="13" cy="86" r="2"/>
+<rect class="car-wheel" x="52" y="76" width="12" height="21" rx="3"/>
+<rect class="car-rim" x="54" y="79" width="8" height="15" rx="2"/>
+<rect class="car-rim-detail" x="55" y="81" width="6" height="11" rx="1"/>
+<circle class="car-rim-center" cx="59" cy="86" r="2"/>
+<rect class="car-mirror" x="14" y="44" width="4" height="7" rx="1"/>
+<rect class="car-mirror" x="54" y="44" width="4" height="7" rx="1"/>
+<path class="car-antenna" d="M54,46 L58,37"/>
+<circle cx="58" cy="37" r="1.5" fill="#666"/>
+<circle class="car-badge" cx="36" cy="22" r="2.5" fill="#c8c8d8"/>
+<text x="36" y="25" font-size="3" font-weight="bold" text-anchor="middle" fill="#fff">${badge}</text>
+<rect class="turn-signal left" x="9" y="20" width="3" height="5" rx="0.5"/>
+<rect class="turn-signal right" x="60" y="20" width="3" height="5" rx="0.5"/>
+<rect class="turn-signal left-rear" x="9" y="96" width="3" height="5" rx="0.5"/>
+<rect class="turn-signal right-rear" x="60" y="96" width="3" height="5" rx="0.5"/>
+<text x="36" y="117" font-size="3" font-weight="bold" text-anchor="middle" fill="#888">🇸🇻</text>
+</svg>`;
+}
+
+// SEÑALES CON SÍMBOLOS PARA 40 NIVELES
+const SIGNALS = [
+// NIVELES 1-5: BÁSICAS
+{n:"ALTO 🛑", l:1, act:"stop", rule:"Detención total obligatoria en la línea de parada. Art. 85.", render:()=>`<div class="sign-base sign-octagon sv-flag"><div class="symbol">🛑</div><span class="sign-text">ALTO</span></div>`, type:"reg", color:"red", symbol:"🛑"},
+{n:"Ceda el Paso ⚠️", l:1, act:"slow", rule:"Disminuye velocidad. Cede el paso a vehículos en vía prioritaria. Art. 87.", render:()=>`<div class="sign-base sign-triangle-inv sv-badge"><div class="symbol">⚠️ CEDER</div></div>`, type:"reg", color:"red", symbol:"⚠️"},
+{n:"Siga Recto ➡️", l:1, act:"go", rule:"Obligación de continuar en línea recta. Señal regulatoria circular azul.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">⬆️</div></div>`, type:"reg", color:"blue", symbol:"⬆️"},
+{n:"Gire a la Derecha ↪️", l:1, act:"right", rule:"Obligación de girar a la derecha en el próximo cruce.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">↪️</div></div>`, type:"reg", color:"blue", symbol:"↪️"},
+{n:"Gire a la Izquierda ↩️", l:1, act:"left", rule:"Obligación de girar a la izquierda en el próximo cruce.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">↩️</div></div>`, type:"reg", color:"blue", symbol:"↩️"},
+{n:"Prohibido Estacionar 🚫🅿️", l:1, act:"go", rule:"No detenga ni estacione aquí. Multa y grúa.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚫🅿️</div></div>`, type:"reg", color:"red", symbol:"🚫"},
+// NIVELES 2-5: PREVENTIVAS
+{n:"Semáforo en Rojo 🔴", l:2, act:"stop", rule:"Alto total hasta que cambie a verde. Respetar semáforos es obligatorio.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🔴</div></div>`, type:"reg", color:"red", symbol:"🔴"},
+{n:"Prohibido el Paso 🚷", l:2, act:"stop", rule:"Entrada totalmente prohibida. No ingresar a esta vía.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚷</div></div>`, type:"reg", color:"red", symbol:"🚷"},
+{n:"Prohibido Rebasar 🚗❌", l:2, act:"go", rule:"Prohibido adelantar a otros vehículos en este tramo.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚗❌</div></div>`, type:"reg", color:"red", symbol:"❌"},
+{n:"Velocidad Máx. 50 km/h 🚗50", l:2, act:"slow", rule:"No exceda 50 km/h en zona urbana. Multa por exceso.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🚗50</div></div>`, type:"reg", color:"red", symbol:"🚗"},
+{n:"Curva Peligrosa 🌀", l:2, act:"slow", rule:"Advertencia de curva pronunciada. Reduzca velocidad.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌀</div></div>`, type:"prev", color:"yellow", symbol:"🌀"},
+{n:"Cruce de Peatones 🚶", l:2, act:"slow", rule:"Ceda el paso a peatones. Zona de cruce peatonal.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🚶</div></div>`, type:"prev", color:"yellow", symbol:"🚶"},
+// NIVELES 3-5: ZONAS ESPECIALES SV
+{n:"Zona Escolar 🎒🚸", l:3, act:"slow", rule:"Máximo 30 km/h. Precaución con niños. Art. 124.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🎒🚸</div></div>`, type:"prev", color:"yellow", symbol:"🎒"},
+{n:"Hospital - Zona Silencio 🏥🔇", l:3, act:"slow", rule:"No use bocina. Respete zona hospitalaria.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🏥🔇</div></div>`, type:"prev", color:"yellow", symbol:"🏥"},
+{n:"Obras en la Vía 🚧", l:3, act:"slow", rule:"Carriles reducidos por construcción. Conducción precautoria.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🚧</div><span>⚠️ OBRAS</span></div>`, type:"info", color:"orange", symbol:"🚧"},
+{n:"Estacionamiento Autorizado 🅿️✅", l:3, act:"slow", rule:"Zona autorizada para estacionar. Respetar límites.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🅿️✅</div></div>`, type:"info", color:"blue", symbol:"🅿️"},
+{n:"Velocidad Máx. 30 km/h 🚗30", l:3, act:"slow", rule:"Máximo 30 km/h en zona residencial o escolar.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🚗30</div></div>`, type:"reg", color:"red", symbol:"🚗"},
+{n:"Prohibido Camiones 🚛❌", l:3, act:"go", rule:"Vehículos pesados prohibidos. Verificar peso.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚛❌</div></div>`, type:"reg", color:"red", symbol:"🚛"},
+// NIVELES 4-5: PELIGROS NATURALES SV
+{n:"Cruce de Animales 🦌", l:4, act:"slow", rule:"Zona de paso de fauna silvestre. Conducción precautoria.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🦌</div></div>`, type:"prev", color:"yellow", symbol:"🦌"},
+{n:"Pista Resbaladiza 💧⚠️", l:4, act:"slow", rule:"Superficie con baja adherencia. Evite frenadas bruscas.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">💧⚠️</div></div>`, type:"prev", color:"yellow", symbol:"💧"},
+{n:"Viento Lateral 💨", l:4, act:"slow", rule:"Ráfagas de viento pueden desestabilizar. Sujete el volante.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">💨</div></div>`, type:"prev", color:"yellow", symbol:"💨"},
+{n:"Caída de Rocas 🪨", l:4, act:"slow", rule:"Peligro de desprendimiento en zona montañosa.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🪨</div></div>`, type:"prev", color:"yellow", symbol:"🪨"},
+{n:"Cruce Ferroviario 🚂", l:4, act:"stop", rule:"Alto ante barreras o luces. Trenes tienen prioridad.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🚂</div></div>`, type:"prev", color:"yellow", symbol:"🚂"},
+{n:"Puente Angosto 🌉⚠️", l:4, act:"slow", rule:"Ancho reducido del puente. Conducción precautoria.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌉⚠️</div></div>`, type:"prev", color:"yellow", symbol:"🌉"},
+// NIVELES 5: RESTRICCIONES SV
+{n:"Prohibido Girar en U ↩️❌", l:5, act:"go", rule:"No está permitido realizar retorno en este tramo.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">↩️❌</div></div>`, type:"reg", color:"red", symbol:"↩️"},
+{n:"Límite de Peso 3.5T ⚖️", l:5, act:"slow", rule:"Verifique peso antes de ingresar. Multa por exceso.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">⚖️3.5T</div></div>`, type:"reg", color:"red", symbol:"⚖️"},
+{n:"Límite de Altura 3.5m 📏", l:5, act:"slow", rule:"Verifique dimensiones de su vehículo antes de ingresar.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">📏3.5m</div></div>`, type:"reg", color:"red", symbol:"📏"},
+{n:"Prohibido Bocina - Zona Silencio 🔇", l:5, act:"slow", rule:"No use bocina. Zona hospitalaria o residencial.", render:()=>`<div class="sign-base sign-circle prohibited sv-badge"><div class="symbol">🔇</div></div>`, type:"reg", color:"red", symbol:"🔇"},
+{n:"Prohibido Motos 🏍️❌", l:5, act:"go", rule:"Acceso restringido para motocicletas en esta vía.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🏍️❌</div></div>`, type:"reg", color:"red", symbol:"🏍️"},
+{n:"Velocidad Mínima 40 km/h 🚗➡️40", l:5, act:"go", rule:"Mantenga al menos 40 km/h en esta vía.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">➡️40</div></div>`, type:"reg", color:"blue", symbol:"➡️"},
+// NIVELES 6-10: SERVICIOS SV
+{n:"Túnel 🚇", l:6, act:"go", rule:"Encienda luces bajas. No cambie carril dentro del túnel.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚇</div><span>Túnel</span></div>`, type:"info", color:"blue", symbol:"🚇"},
+{n:"Puente 🌉", l:6, act:"slow", rule:"Respete límite de peso y velocidad en puentes.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🌉</div><span>Puente</span></div>`, type:"info", color:"blue", symbol:"🌉"},
+{n:"Gasolinera ⛽", l:6, act:"slow", rule:"Estación de servicio a 200m. Combustible disponible.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">⛽</div><span>Gasolinera</span></div>`, type:"info", color:"green", symbol:"⛽"},
+{n:"Zona de Descanso 🛌", l:6, act:"slow", rule:"Área para detenerse y descansar. Baños y comida.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🛌</div><span>Descanso</span></div>`, type:"info", color:"brown", symbol:"🛌"},
+{n:"Teléfono Emergencia 📞", l:6, act:"slow", rule:"Punto de comunicación para emergencias. 911.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">📞</div><span>Teléfono</span></div>`, type:"info", color:"blue", symbol:"📞"},
+{n:"Primeros Auxilios 🏥", l:6, act:"slow", rule:"Puesto de atención médica de emergencia.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🏥</div><span>Auxilios</span></div>`, type:"info", color:"blue", symbol:"🏥"},
+{n:"Peaje 💰", l:6, act:"slow", rule:"Estación de cobro adelante. Tenga efectivo listo.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">💰</div><span>PEAJE</span></div>`, type:"info", color:"orange", symbol:"💰"},
+{n:"Restaurante 🍽️", l:7, act:"slow", rule:"Servicio de alimentación. Comida típica salvadoreña.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🍽️</div><span>Restaurante</span></div>`, type:"info", color:"brown", symbol:"🍽️"},
+{n:"Hotel 🏨", l:7, act:"slow", rule:"Zona con hospedaje. Reservas disponibles.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏨</div><span>Hotel</span></div>`, type:"info", color:"brown", symbol:"🏨"},
+{n:"Mirador Turístico 👁️", l:7, act:"slow", rule:"Punto panorámico. Vistas espectaculares de El Salvador.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">👁️</div><span>Mirador</span></div>`, type:"info", color:"brown", symbol:"👁️"},
+{n:"Museo 🏛️", l:7, act:"slow", rule:"Atracción cultural. Historia y arte salvadoreño.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏛️</div><span>Museo</span></div>`, type:"info", color:"brown", symbol:"🏛️"},
+{n:"Aeropuerto ✈️", l:7, act:"slow", rule:"Acceso al Aeropuerto Internacional de El Salvador.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">✈️</div><span>Aeropuerto</span></div>`, type:"info", color:"blue", symbol:"✈️"},
+{n:"Ferry ⛴️", l:7, act:"slow", rule:"Embarque de vehículos. Servicio lacustre.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">⛴️</div><span>Ferry</span></div>`, type:"info", color:"blue", symbol:"⛴️"},
+{n:"Camping ⛺", l:7, act:"slow", rule:"Área para acampar. Naturaleza y aventura.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">⛺</div><span>Camping</span></div>`, type:"info", color:"brown", symbol:"⛺"},
+{n:"Iglesia ⛪", l:8, act:"slow", rule:"Zona de templo religioso. Respetar silencio.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">⛪</div><span>Iglesia</span></div>`, type:"info", color:"brown", symbol:"⛪"},
+{n:"Fábrica 🏭", l:8, act:"slow", rule:"Zona industrial. Precaución con camiones.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🏭</div><span>Fábrica</span></div>`, type:"info", color:"blue", symbol:"🏭"},
+{n:"Granja 🚜", l:8, act:"slow", rule:"Zona agrícola. Precaución con maquinaria.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🚜</div><span>Granja</span></div>`, type:"info", color:"brown", symbol:"🚜"},
+{n:"Pueblo 🏘️", l:8, act:"slow", rule:"Entrada a zona poblada. Reduzca velocidad.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🏘️</div><span>Pueblo</span></div>`, type:"info", color:"blue", symbol:"🏘️"},
+{n:"Ciudad 🏙️", l:8, act:"slow", rule:"Entrada a zona urbana. Respetar límites.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🏙️</div><span>Ciudad</span></div>`, type:"info", color:"blue", symbol:"🏙️"},
+{n:"Fin Ciudad 🔚🏙️", l:9, act:"go", rule:"Sale de zona urbana. Velocidad normal.", render:()=>`<div class="sign-base sign-rect white sv-badge"><div class="symbol">🔚🏙️</div><span>FIN</span></div>`, type:"info", color:"blue", symbol:"🔚"},
+{n:"Vía Única ➡️", l:9, act:"go", rule:"Circulación en un solo sentido.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">➡️</div><span>Vía Única</span></div>`, type:"info", color:"blue", symbol:"➡️"},
+{n:"Doble Vía ↔️", l:9, act:"go", rule:"Circulación en ambos sentidos.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">↔️</div><span>Doble Vía</span></div>`, type:"info", color:"blue", symbol:"↔️"},
+{n:"Mantenerse Derecha ➡️👉", l:9, act:"right", rule:"Obligación de mantenerse en el carril derecho.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">👉</div></div>`, type:"reg", color:"blue", symbol:"👉"},
+{n:"Mantenerse Izquierda ⬅️👈", l:9, act:"left", rule:"Obligación de mantenerse en el carril izquierdo.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">👈</div></div>`, type:"reg", color:"blue", symbol:"👈"},
+{n:"Parada de Bus 🚌", l:10, act:"slow", rule:"Zona de parada de transporte público. Precaución con pasajeros.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚌</div><span>PARADA BUS</span></div>`, type:"info", color:"blue", symbol:"🚌"},
+{n:"Zona de Taxis 🚕", l:10, act:"slow", rule:"Área exclusiva para taxis. Respetar espacio.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚕</div><span>TAXI</span></div>`, type:"info", color:"blue", symbol:"🚕"},
+{n:"Carril Bus 🚌➡️", l:10, act:"go", rule:"Carril exclusivo para autobuses.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚌➡️</div><span>Carril BUS</span></div>`, type:"info", color:"blue", symbol:"🚌"},
+{n:"Carril Bici 🚲➡️", l:10, act:"go", rule:"Carril exclusivo para bicicletas.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚲➡️</div><span>Carril BICI</span></div>`, type:"info", color:"green", symbol:"🚲"},
+{n:"Carril Emergencia 🚨", l:10, act:"slow", rule:"Uso exclusivo para emergencias. No obstruir.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🚨</div><span>Emergencia</span></div>`, type:"info", color:"orange", symbol:"🚨"},
+{n:"Punto de Control 👮", l:10, act:"slow", rule:"Detente ante señal de autoridad. Documentación lista.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">👮</div><span>Control</span></div>`, type:"info", color:"blue", symbol:"👮"},
+{n:"Peligro General ⚠️", l:10, act:"stop", rule:"Reduce velocidad y extrema precaución. Riesgo no especificado.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">⚠️</div></div>`, type:"prev", color:"yellow", symbol:"⚠️"},
+{n:"Cruce Fronterizo 🌎", l:10, act:"slow", rule:"Límite territorial. Documentación migratoria requerida.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🌎</div><span>Frontera</span></div>`, type:"info", color:"blue", symbol:"🌎"},
+{n:"Vehículos de Emergencia 🚑", l:10, act:"stop", rule:"Cede el paso siempre a ambulancias, bomberos, policía.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚑</div><span>Emergencia</span></div>`, type:"info", color:"blue", symbol:"🚑"},
+{n:"Ruta de Evacuación 🏃🚨", l:10, act:"go", rule:"Ruta de evacuación en caso de emergencia. Seguir indicaciones.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🏃🚨</div><span>EVACUACIÓN</span></div>`, type:"info", color:"orange", symbol:"🏃"},
+// NIVELES 11-20: TURISMO Y RUTAS SV
+{n:"Ruta de las Flores ☕🌸", l:11, act:"slow", rule:"Ruta turística cafetalera. Disfrute el paisaje.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">☕🌸</div><span>Ruta Café</span></div>`, type:"info", color:"brown", symbol:"☕"},
+{n:"Acceso a Playas 🏖️", l:11, act:"slow", rule:"Zona de acceso a playas. Surf y recreación.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🏖️</div><span>Playa</span></div>`, type:"info", color:"green", symbol:"🏖️"},
+{n:"Paso de Montaña ⛰️", l:11, act:"slow", rule:"Vía montañosa con curvas. Conducción precautoria.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">⛰️</div><span>Montaña</span></div>`, type:"info", color:"brown", symbol:"⛰️"},
+{n:"Volcán - Zona de Riesgo 🌋", l:11, act:"slow", rule:"Área volcánica activa. Respetar indicaciones.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋</div><span>Volcán</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Sitio Arqueológico 🏺", l:11, act:"slow", rule:"Zona de patrimonio cultural. Respetar normas.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏺</div><span>Arqueológico</span></div>`, type:"info", color:"brown", symbol:"🏺"},
+{n:"Información Turística ℹ️", l:11, act:"slow", rule:"Centro de información para visitantes. Mapas y guías.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">ℹ️</div><span>Info</span></div>`, type:"info", color:"brown", symbol:"ℹ️"},
+{n:"Neblina 🌫️", l:12, act:"slow", rule:"Visibilidad reducida. Use luces bajas y reduzca velocidad.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌫️</div></div>`, type:"prev", color:"yellow", symbol:"🌫️"},
+{n:"Lluvia Intensa 🌧️", l:12, act:"slow", rule:"Riesgo de hidroplaneo. Evite frenadas bruscas.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌧️</div></div>`, type:"prev", color:"yellow", symbol:"🌧️"},
+{n:"Nieve o Hielo ❄️", l:12, act:"slow", rule:"Superficie congelada. Conducción extrema precaución.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">❄️</div></div>`, type:"prev", color:"yellow", symbol:"❄️"},
+{n:"Granizo 🌨️", l:12, act:"slow", rule:"Condiciones meteorológicas adversas. Busque refugio.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌨️</div></div>`, type:"prev", color:"yellow", symbol:"🌨️"},
+{n:"Inundación 🌊", l:12, act:"slow", rule:"Zona propensa a acumulación de agua. No cruce si hay agua.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌊</div></div>`, type:"prev", color:"yellow", symbol:"🌊"},
+{n:"Temperatura Extrema 🌡️", l:12, act:"slow", rule:"Verifica neumáticos y fluidos. Conducción precautoria.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌡️</div></div>`, type:"prev", color:"yellow", symbol:"🌡️"},
+{n:"Fin de Límite de Velocidad 🔚🚗", l:13, act:"go", rule:"Termina la restricción de velocidad. Respetar límite general.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🔚🚗</div></div>`, type:"reg", color:"red", symbol:"🔚"},
+{n:"Fin Zona Escolar 🔚🎒", l:13, act:"go", rule:"Termina restricción escolar. Velocidad normal.", render:()=>`<div class="sign-base sign-rect white sv-badge"><div class="symbol">🔚🎒</div><span>FIN</span><small>Zona Escolar</small></div>`, type:"info", color:"blue", symbol:"🔚"},
+{n:"Fin Autopista 🔚🛣️", l:13, act:"slow", rule:"Termina vía de alta velocidad. Reduzca velocidad.", render:()=>`<div class="sign-base sign-rect white sv-badge"><div class="symbol">🔚🛣️</div><span>FIN</span><small>Autopista</small></div>`, type:"info", color:"blue", symbol:"🔚"},
+{n:"Inicio Autopista 🚀🛣️", l:13, act:"go", rule:"Vía de alta velocidad. Respetar límites.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🚀🛣️</div><span>AUTOPISTA</span></div>`, type:"info", color:"green", symbol:"🚀"},
+{n:"Rotonda 🔄", l:14, act:"slow", rule:"Ceda el paso a vehículos dentro de la rotonda.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🔄</div></div>`, type:"prev", color:"yellow", symbol:"🔄"},
+{n:"Confluencia de Vías 🔀", l:14, act:"slow", rule:"Precaución al incorporarse a otra vía.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🔀</div></div>`, type:"prev", color:"yellow", symbol:"🔀"},
+{n:"Reducción de Carriles ➡️⬅️", l:14, act:"slow", rule:"La vía se estrecha. Mantenga distancia.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">➡️⬅️</div></div>`, type:"prev", color:"yellow", symbol:"➡️"},
+{n:"Bache o Lomo 🚧", l:14, act:"slow", rule:"Obstáculo en la vía. Reduzca velocidad.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🚧</div></div>`, type:"prev", color:"yellow", symbol:"🚧"},
+{n:"Niños Jugando 👧👦", l:15, act:"slow", rule:"Zona residencial con niños. Máxima precaución.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">👧👦</div></div>`, type:"prev", color:"yellow", symbol:"👧"},
+{n:"Ambulancia 🚑➡️", l:15, act:"stop", rule:"Ceda el paso a ambulancias en emergencia.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚑➡️</div><span>Ambulancia</span></div>`, type:"info", color:"blue", symbol:"🚑"},
+{n:"Bomberos 🚒", l:15, act:"stop", rule:"Ceda el paso a vehículos de bomberos.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚒</div><span>Bomberos</span></div>`, type:"info", color:"blue", symbol:"🚒"},
+{n:"Policía 👮🚨", l:15, act:"slow", rule:"Respete indicaciones de la autoridad policial.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">👮🚨</div><span>Policía</span></div>`, type:"info", color:"blue", symbol:"👮"},
+{n:"Aduana 🛃", l:15, act:"slow", rule:"Punto de control aduanero. Documentación lista.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🛃</div><span>Aduana</span></div>`, type:"info", color:"blue", symbol:"🛃"},
+// NIVELES 16-25: AVANZADAS SV
+{n:"Cruce Peatonal 🚶🚦", l:16, act:"slow", rule:"Ceda el paso a peatones en cruce señalizado.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚶🚦</div><span>Cruce</span></div>`, type:"info", color:"blue", symbol:"🚶"},
+{n:"Semáforo Peatonal 🚶🔴", l:16, act:"stop", rule:"Respetar señal para peatones. Alto en rojo.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🚶🔴</div></div>`, type:"reg", color:"red", symbol:"🚶"},
+{n:"Carril Reversible ↔️🔄", l:16, act:"go", rule:"Carril que cambia dirección según hora. Observar señales.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">↔️🔄</div><span>Reversible</span></div>`, type:"info", color:"orange", symbol:"↔️"},
+{n:"Zona de Carga 🚚📦", l:16, act:"slow", rule:"Área exclusiva para carga/descarga. No estacionar.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🚚📦</div><span>Carga</span></div>`, type:"info", color:"orange", symbol:"🚚"},
+{n:"Prohibido Detenerse 🚫🛑", l:17, act:"go", rule:"No detener el vehículo, ni siquiera momentáneamente.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚫🛑</div></div>`, type:"reg", color:"red", symbol:"🚫"},
+{n:"Velocidad Recomendada 🚗💚50", l:17, act:"slow", rule:"Velocidad sugerida para condiciones ideales.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">💚50</div></div>`, type:"info", color:"green", symbol:"💚"},
+{n:"Fin Prohibición 🔚🚫", l:17, act:"go", rule:"Termina la restricción anterior. Verificar nuevas señales.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">🔚🚫</div></div>`, type:"reg", color:"red", symbol:"🔚"},
+{n:"Dirección Obligatoria ↗️", l:17, act:"right", rule:"Obligación de seguir la dirección indicada.", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">↗️</div></div>`, type:"reg", color:"blue", symbol:"↗️"},
+{n:"Prioridad en Intersección ⭐", l:18, act:"go", rule:"Usted tiene prioridad de paso en esta intersección.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">⭐</div></div>`, type:"prev", color:"yellow", symbol:"⭐"},
+{n:"Fin de Prioridad 🔚⭐", l:18, act:"slow", rule:"Termina su prioridad. Ceda el paso según reglas generales.", render:()=>`<div class="sign-base sign-rect white sv-badge"><div class="symbol">🔚⭐</div><span>FIN</span><small>Prioridad</small></div>`, type:"info", color:"blue", symbol:"🔚"},
+{n:"Zona de Bicicletas 🚲🟢", l:18, act:"slow", rule:"Área compartida con ciclistas. Mantener distancia.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🚲🟢</div><span>Bicis</span></div>`, type:"info", color:"green", symbol:"🚲"},
+{n:"Prohibido Estacionar - Horario 🅿️⏰❌", l:18, act:"go", rule:"Prohibido estacionar en horario indicado.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🅿️⏰❌</div></div>`, type:"reg", color:"red", symbol:"🅿️"},
+{n:"Estacionamiento Pagado 🅿️💰", l:19, act:"slow", rule:"Zona de estacionamiento con tarifa.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🅿️💰</div><span>Pagado</span></div>`, type:"info", color:"orange", symbol:"🅿️"},
+{n:"Zona de Descarga 🚚⬇️", l:19, act:"slow", rule:"Área exclusiva para descarga de mercancías.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">🚚⬇️</div><span>Descarga</span></div>`, type:"info", color:"orange", symbol:"🚚"},
+{n:"Vía Preferente 🌟➡️", l:19, act:"go", rule:"Usted circula por vía preferente. Otros ceden el paso.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🌟➡️</div><span>Preferente</span></div>`, type:"info", color:"blue", symbol:"🌟"},
+{n:"Fin Vía Preferente 🔚🌟", l:19, act:"slow", rule:"Termina la vía preferente. Aplican reglas generales.", render:()=>`<div class="sign-base sign-rect white sv-badge"><div class="symbol">🔚🌟</div><span>FIN</span><small>Preferente</small></div>`, type:"info", color:"blue", symbol:"🔚"},
+{n:"Carril BUS-TAXI 🚌🚕➡️", l:20, act:"go", rule:"Carril exclusivo para buses y taxis.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚌🚕➡️</div><span>BUS-TAXI</span></div>`, type:"info", color:"blue", symbol:"🚌"},
+{n:"Prohibido Camiones +3.5T 🚛❌3.5", l:20, act:"go", rule:"Vehículos pesados prohibidos. Verificar peso.", render:()=>`<div class="sign-base sign-circle prohibited"><div class="symbol">🚛❌3.5</div></div>`, type:"reg", color:"red", symbol:"🚛"},
+{n:"Límite de Ancho 📐❌", l:20, act:"slow", rule:"Verifique ancho de vehículo antes de ingresar.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">📐❌</div></div>`, type:"reg", color:"red", symbol:"📐"},
+{n:"Límite de Largo 📏❌", l:20, act:"slow", rule:"Verifique longitud de vehículo antes de ingresar.", render:()=>`<div class="sign-base sign-circle"><div class="symbol">📏❌</div></div>`, type:"reg", color:"red", symbol:"📏"},
+// NIVELES 21-30: EXPERTAS SV
+{n:"Ruta Panorámica 🏞️👁️", l:21, act:"slow", rule:"Ruta con vistas espectaculares. Disfrute con precaución.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏞️👁️</div><span>Panorámica</span></div>`, type:"info", color:"brown", symbol:"🏞️"},
+{n:"Ruta Histórica 🏛️🗺️", l:21, act:"slow", rule:"Ruta con sitios históricos. Respetar patrimonio.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏛️🗺️</div><span>Histórica</span></div>`, type:"info", color:"brown", symbol:"🏛️"},
+{n:"Ruta Gastronómica 🍴🇸🇻", l:21, act:"slow", rule:"Ruta con restaurantes típicos. Pruebe la pupusa!", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🍴🇸🇻</div><span>Gastronómica</span></div>`, type:"info", color:"brown", symbol:"🍴"},
+{n:"Ruta de Aventura 🧗‍♂️🌊", l:21, act:"slow", rule:"Ruta para actividades de aventura. Prepararse.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🧗‍♂️🌊</div><span>Aventura</span></div>`, type:"info", color:"brown", symbol:"🧗"},
+{n:"Zona Sísmica 🌍⚠️", l:22, act:"slow", rule:"Área con actividad sísmica. Conocer protocolos de emergencia.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌍⚠️</div></div>`, type:"prev", color:"yellow", symbol:"🌍"},
+{n:"Zona de Tsunami 🌊🚨", l:22, act:"slow", rule:"Área costera con riesgo de tsunami. Seguir rutas de evacuación.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌊🚨</div></div>`, type:"prev", color:"yellow", symbol:"🌊"},
+{n:"Zona de Huracanes 🌀🚨", l:22, act:"slow", rule:"Área con riesgo de huracanes. Estar alerta en temporada.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🌀🚨</div></div>`, type:"prev", color:"yellow", symbol:"🌀"},
+{n:"Zona de Incendios 🔥⚠️", l:22, act:"slow", rule:"Área con riesgo de incendios forestales. No tirar colillas.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🔥⚠️</div></div>`, type:"prev", color:"yellow", symbol:"🔥"},
+{n:"Zona de Inundaciones 💧🚨", l:23, act:"slow", rule:"Área propensa a inundaciones. No cruzar con agua.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">💧🚨</div></div>`, type:"prev", color:"yellow", symbol:"💧"},
+{n:"Zona de Deslizamientos 🪨🚨", l:23, act:"slow", rule:"Área con riesgo de deslizamientos. Precaución en lluvias.", render:()=>`<div class="sign-base sign-triangle sv-badge"><div class="symbol">🪨🚨</div></div>`, type:"prev", color:"yellow", symbol:"🪨"},
+{n:"Zona de Fauna Protegida 🦜🌿", l:23, act:"slow", rule:"Área con especies protegidas. No alimentar animales.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🦜🌿</div><span>Fauna</span></div>`, type:"info", color:"brown", symbol:"🦜"},
+{n:"Zona de Flora Protegida 🌺🌳", l:23, act:"slow", rule:"Área con vegetación protegida. No recoger plantas.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌺🌳</div><span>Flora</span></div>`, type:"info", color:"brown", symbol:"🌺"},
+{n:"Reserva Natural 🦋🏞️", l:24, act:"slow", rule:"Área protegida. Respetar normas de conservación.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🦋🏞️</div><span>Reserva</span></div>`, type:"info", color:"brown", symbol:"🦋"},
+{n:"Parque Nacional 🏕️🇸🇻", l:24, act:"slow", rule:"Parque nacional. Entrada regulada. Pagar tarifa.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🏕️🇸🇻</div><span>Parque</span></div>`, type:"info", color:"green", symbol:"🏕️"},
+{n:"Monumento Nacional 🗿🇸🇻", l:24, act:"slow", rule:"Sitio patrimonial. Respetar y no dañar.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🗿🇸🇻</div><span>Monumento</span></div>`, type:"info", color:"brown", symbol:"🗿"},
+{n:"Centro Cultural 🎭🎨", l:24, act:"slow", rule:"Zona con actividades culturales. Respetar horarios.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎭🎨</div><span>Cultural</span></div>`, type:"info", color:"brown", symbol:"🎭"},
+{n:"Universidad 🎓📚", l:25, act:"slow", rule:"Zona universitaria. Precaución con estudiantes.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🎓📚</div><span>Universidad</span></div>`, type:"info", color:"blue", symbol:"🎓"},
+{n:"Hospital 🏥🚑", l:25, act:"slow", rule:"Zona hospitalaria. Silencio y precaución.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🏥🚑</div><span>Hospital</span></div>`, type:"info", color:"blue", symbol:"🏥"},
+{n:"Bomberos 🚒🔥", l:25, act:"slow", rule:"Estación de bomberos. Ceder paso a emergencias.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">🚒🔥</div><span>Bomberos</span></div>`, type:"info", color:"blue", symbol:"🚒"},
+{n:"Policía 👮⚖️", l:25, act:"slow", rule:"Estación policial. Respetar autoridad.", render:()=>`<div class="sign-base sign-rect sv-badge"><div class="symbol">👮⚖️</div><span>Policía</span></div>`, type:"info", color:"blue", symbol:"👮"},
+// NIVELES 26-35: MAESTRÍA SV
+{n:"Combustible Alternativo ⚡🔋", l:26, act:"slow", rule:"Estación de carga para vehículos eléctricos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">⚡🔋</div><span>Eléctrico</span></div>`, type:"info", color:"green", symbol:"⚡"},
+{n:"Gas Natural 🟢⛽", l:26, act:"slow", rule:"Estación de gas natural vehicular.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🟢⛽</div><span>Gas Natural</span></div>`, type:"info", color:"green", symbol:"🟢"},
+{n:"Hidrógeno 💧⚡", l:26, act:"slow", rule:"Estación de hidrógeno para vehículos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">💧⚡</div><span>Hidrógeno</span></div>`, type:"info", color:"green", symbol:"💧"},
+{n:"Reciclaje ♻️🗑️", l:26, act:"slow", rule:"Punto de reciclaje. Separar residuos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">♻️🗑️</div><span>Reciclaje</span></div>`, type:"info", color:"green", symbol:"♻️"},
+{n:"Zona Cero Emisiones 🌱🚗", l:27, act:"slow", rule:"Área restringida a vehículos contaminantes.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🌱🚗</div><span>Cero Emisiones</span></div>`, type:"info", color:"green", symbol:"🌱"},
+{n:"Vehículo Eléctrico 🚗⚡", l:27, act:"go", rule:"Carril o zona preferente para eléctricos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🚗⚡</div><span>Eléctrico</span></div>`, type:"info", color:"green", symbol:"🚗"},
+{n:"Vehículo Híbrido 🚗🔋", l:27, act:"go", rule:"Beneficios para vehículos híbridos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🚗🔋</div><span>Híbrido</span></div>`, type:"info", color:"green", symbol:"🔋"},
+{n:"Transporte Público 🚌🚇", l:27, act:"go", rule:"Prioridad para transporte público.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🚌🚇</div><span>Transporte</span></div>`, type:"info", color:"blue", symbol:"🚌"},
+{n:"Carpooling 👥🚗", l:28, act:"go", rule:"Carril para vehículos con múltiples ocupantes.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">👥🚗</div><span>Carpool</span></div>`, type:"info", color:"blue", symbol:"👥"},
+{n:"Vehículo de Reparto 📦🚚", l:28, act:"slow", rule:"Zona de carga para vehículos de reparto.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">📦🚚</div><span>Reparto</span></div>`, type:"info", color:"orange", symbol:"📦"},
+{n:"Vehículo de Emergencia 🚨🚑", l:28, act:"stop", rule:"Ceder paso siempre a emergencias.", render:()=>`<div class="sign-base sign-rect red sv-badge"><div class="symbol">🚨🚑</div><span>Emergencia</span></div>`, type:"info", color:"red", symbol:"🚨"},
+{n:"Vehículo Oficial 🏛️🚗", l:28, act:"slow", rule:"Vehículos de gobierno. Respetar autoridad.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🏛️🚗</div><span>Oficial</span></div>`, type:"info", color:"blue", symbol:"🏛️"},
+{n:"Vehículo Diplomático 🌍🚗", l:29, act:"slow", rule:"Vehículos con placa diplomática. Respetar inmunidad.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🌍🚗</div><span>Diplomático</span></div>`, type:"info", color:"blue", symbol:"🌍"},
+{n:"Vehículo de Prensa 📰🚗", l:29, act:"slow", rule:"Vehículos de medios. Acceso a zonas de evento.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">📰🚗</div><span>Prensa</span></div>`, type:"info", color:"orange", symbol:"📰"},
+{n:"Vehículo de Turismo 🧳🚐", l:29, act:"slow", rule:"Vehículos turísticos. Estacionamiento designado.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🧳🚐</div><span>Turismo</span></div>`, type:"info", color:"brown", symbol:"🧳"},
+{n:"Vehículo de Discapacidad ♿🚗", l:29, act:"go", rule:"Estacionamiento y acceso preferente.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">♿🚗</div><span>Discapacidad</span></div>`, type:"info", color:"blue", symbol:"♿"},
+{n:"Vehículo de Adulto Mayor 👴🚗", l:30, act:"go", rule:"Beneficios para adultos mayores.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">👴🚗</div><span>Adulto Mayor</span></div>`, type:"info", color:"blue", symbol:"👴"},
+{n:"Vehículo con Mascota 🐕🚗", l:30, act:"slow", rule:"Zonas pet-friendly. Mantener mascota segura.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🐕🚗</div><span>Mascotas</span></div>`, type:"info", color:"brown", symbol:"🐕"},
+{n:"Vehículo con Niños 👶🚗", l:30, act:"slow", rule:"Precaución adicional con menores a bordo.", render:()=>`<div class="sign-base sign-rect yellow sv-badge"><div class="symbol">👶🚗</div><span>Niños</span></div>`, type:"info", color:"yellow", symbol:"👶"},
+{n:"Vehículo con Carga Frágil 📦✨", l:30, act:"slow", rule:"Conducción suave para carga delicada.", render:()=>`<div class="sign-base sign-rect orange sv-badge"><div class="symbol">📦✨</div><span>Frágil</span></div>`, type:"info", color:"orange", symbol:"📦"},
+// NIVELES 31-40: LEGENDARIAS SV
+{n:"Ruta del Volcán de Fuego 🌋🔥", l:31, act:"slow", rule:"Ruta cerca de volcán activo. Seguir indicaciones de protección civil.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋🔥</div><span>Volcán Fuego</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Ruta del Volcán de Agua 🌋💧", l:31, act:"slow", rule:"Ruta con vistas al volcán. Precaución en temporada de lluvias.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋💧</div><span>Volcán Agua</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Ruta del Volcán de San Salvador 🌋🏙️", l:31, act:"slow", rule:"Ruta urbana cerca del volcán. Conocer rutas de evacuación.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋🏙️</div><span>Volcán SS</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Ruta del Volcán de Santa Ana 🌋⛰️", l:31, act:"slow", rule:"Ruta montañosa con volcán activo. Precaución con ceniza.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋⛰️</div><span>Volcán SA</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Ruta del Volcán de San Miguel 🌋🌴", l:32, act:"slow", rule:"Ruta oriental con volcán. Respetar zonas de exclusión.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋🌴</div><span>Volcán SM</span></div>`, type:"info", color:"brown", symbol:"🌋"},
+{n:"Ruta de los Volcanes 🌋🗻", l:32, act:"slow", rule:"Ruta panorámica de volcanes. Disfrute con seguridad.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🌋🗻</div><span>Ruta Volcanes</span></div>`, type:"info", color:"brown", symbol:"🗻"},
+{n:"Ruta de los Lagos 🏞️💙", l:32, act:"slow", rule:"Ruta con lagos y embalses. No contaminar cuerpos de agua.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🏞️💙</div><span>Ruta Lagos</span></div>`, type:"info", color:"blue", symbol:"🏞️"},
+{n:"Ruta de los Ríos 🌊🚣", l:32, act:"slow", rule:"Ruta fluvial. Precaución en temporada de lluvias.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🌊🚣</div><span>Ruta Ríos</span></div>`, type:"info", color:"blue", symbol:"🌊"},
+{n:"Ruta de las Cascadas 💦🏞️", l:33, act:"slow", rule:"Ruta con cascadas. Caminos resbaladizos.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">💦🏞️</div><span>Cascadas</span></div>`, type:"info", color:"brown", symbol:"💦"},
+{n:"Ruta de los Bosques 🌲🦌", l:33, act:"slow", rule:"Ruta boscosa. Precaución con fauna.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🌲🦌</div><span>Bosques</span></div>`, type:"info", color:"green", symbol:"🌲"},
+{n:"Ruta de las Montañas ⛰️🥾", l:33, act:"slow", rule:"Ruta montañosa. Vehículo en buen estado.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">⛰️🥾</div><span>Montañas</span></div>`, type:"info", color:"brown", symbol:"⛰️"},
+{n:"Ruta de las Playas 🏖️🌊", l:33, act:"slow", rule:"Ruta costera. Precaución con arena en vía.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🏖️🌊</div><span>Playas</span></div>`, type:"info", color:"green", symbol:"🏖️"},
+{n:"Ruta del Café ☕🌱", l:34, act:"slow", rule:"Ruta cafetalera. Disfrute el aroma y paisaje.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">☕🌱</div><span>Ruta Café</span></div>`, type:"info", color:"brown", symbol:"☕"},
+{n:"Ruta del Cacao 🍫🌿", l:34, act:"slow", rule:"Ruta cacaotera. Conocer proceso del chocolate.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🍫🌿</div><span>Ruta Cacao</span></div>`, type:"info", color:"brown", symbol:"🍫"},
+{n:"Ruta del Añil 💙🌾", l:34, act:"slow", rule:"Ruta del añil. Patrimonio cultural salvadoreño.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">💙🌾</div><span>Ruta Añil</span></div>`, type:"info", color:"brown", symbol:"💙"},
+{n:"Ruta de la Pupusa 🫓🇸🇻", l:34, act:"slow", rule:"Ruta gastronómica. ¡Pruebe la pupusa salvadoreña!", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🫓🇸🇻</div><span>Ruta Pupusa</span></div>`, type:"info", color:"brown", symbol:"🫓"},
+{n:"Ruta de la Artesanía 🎨✋", l:35, act:"slow", rule:"Ruta artesanal. Apoye el trabajo local.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎨✋</div><span>Artesanía</span></div>`, type:"info", color:"brown", symbol:"🎨"},
+{n:"Ruta de la Música 🎵🎸", l:35, act:"slow", rule:"Ruta cultural. Disfrute la música salvadoreña.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎵🎸</div><span>Música</span></div>`, type:"info", color:"brown", symbol:"🎵"},
+{n:"Ruta de la Danza 💃🕺", l:35, act:"slow", rule:"Ruta folclórica. Conocer danzas tradicionales.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">💃🕺</div><span>Danza</span></div>`, type:"info", color:"brown", symbol:"💃"},
+{n:"Ruta de la Historia 📜🏛️", l:35, act:"slow", rule:"Ruta histórica. Conocer el pasado de El Salvador.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">📜🏛️</div><span>Historia</span></div>`, type:"info", color:"brown", symbol:"📜"},
+{n:"Ruta de la Independencia 🇸🇻⭐", l:36, act:"slow", rule:"Ruta patriótica. Conmemorar la independencia.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🇸🇻⭐</div><span>Independencia</span></div>`, type:"info", color:"brown", symbol:"🇸🇻"},
+{n:"Ruta de la Paz ☮️🕊️", l:36, act:"slow", rule:"Ruta de reconciliación. Promover la paz.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">☮️🕊️</div><span>Paz</span></div>`, type:"info", color:"blue", symbol:"☮️"},
+{n:"Ruta de la Esperanza 🌟💚", l:36, act:"slow", rule:"Ruta de desarrollo. Apoyar comunidades.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🌟💚</div><span>Esperanza</span></div>`, type:"info", color:"green", symbol:"🌟"},
+{n:"Ruta de la Solidaridad 🤝❤️", l:36, act:"slow", rule:"Ruta de ayuda humanitaria. Ser solidario.", render:()=>`<div class="sign-base sign-rect red sv-badge"><div class="symbol">🤝❤️</div><span>Solidaridad</span></div>`, type:"info", color:"red", symbol:"🤝"},
+{n:"Ruta de la Educación 🎓📖", l:37, act:"slow", rule:"Ruta educativa. Fomentar el aprendizaje.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🎓📖</div><span>Educación</span></div>`, type:"info", color:"blue", symbol:"🎓"},
+{n:"Ruta de la Salud 🏥💊", l:37, act:"slow", rule:"Ruta de prevención. Cuidar la salud.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">🏥💊</div><span>Salud</span></div>`, type:"info", color:"blue", symbol:"🏥"},
+{n:"Ruta del Deporte ⚽🏀", l:37, act:"slow", rule:"Ruta deportiva. Promover actividad física.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">⚽🏀</div><span>Deporte</span></div>`, type:"info", color:"green", symbol:"⚽"},
+{n:"Ruta de la Tecnología 💻📱", l:37, act:"slow", rule:"Ruta de innovación. Fomentar el progreso.", render:()=>`<div class="sign-base sign-rect blue sv-badge"><div class="symbol">💻📱</div><span>Tecnología</span></div>`, type:"info", color:"blue", symbol:"💻"},
+{n:"Ruta del Emprendimiento 💡🚀", l:38, act:"slow", rule:"Ruta empresarial. Apoyar emprendedores.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">💡🚀</div><span>Emprendimiento</span></div>`, type:"info", color:"green", symbol:"💡"},
+{n:"Ruta del Turismo Sostenible 🌱🧳", l:38, act:"slow", rule:"Ruta ecológica. Turismo responsable.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🌱🧳</div><span>Turismo Verde</span></div>`, type:"info", color:"green", symbol:"🌱"},
+{n:"Ruta de la Conservación 🦋🌳", l:38, act:"slow", rule:"Ruta de protección ambiental. Conservar recursos.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🦋🌳</div><span>Conservación</span></div>`, type:"info", color:"green", symbol:"🦋"},
+{n:"Ruta de la Biodiversidad 🦜🌺", l:38, act:"slow", rule:"Ruta de riqueza natural. Proteger especies.", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🦜🌺</div><span>Biodiversidad</span></div>`, type:"info", color:"green", symbol:"🦜"},
+{n:"Ruta del Patrimonio 🏛️🇸🇻", l:39, act:"slow", rule:"Ruta cultural. Valorar el patrimonio salvadoreño.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🏛️🇸🇻</div><span>Patrimonio</span></div>`, type:"info", color:"brown", symbol:"🏛️"},
+{n:"Ruta de la Identidad 🎭🇸🇻", l:39, act:"slow", rule:"Ruta de raíces. Conocer la identidad salvadoreña.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎭🇸🇻</div><span>Identidad</span></div>`, type:"info", color:"brown", symbol:"🎭"},
+{n:"Ruta de la Tradición 🎪🇸🇻", l:39, act:"slow", rule:"Ruta folclórica. Preservar tradiciones.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎪🇸🇻</div><span>Tradición</span></div>`, type:"info", color:"brown", symbol:"🎪"},
+{n:"Ruta de la Cultura 🎨🇸🇻", l:39, act:"slow", rule:"Ruta artística. Celebrar la cultura salvadoreña.", render:()=>`<div class="sign-base sign-rect brown sv-badge"><div class="symbol">🎨🇸🇻</div><span>Cultura</span></div>`, type:"info", color:"brown", symbol:"🎨"},
+{n:"Ruta del Orgullo Salvadoreño 🇸🇻⭐🏆", l:40, act:"slow", rule:"Ruta maestra. ¡Felicidades por completar el desafío!", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🇸🇻⭐🏆</div><span>¡MAESTRO!</span></div>`, type:"info", color:"green", symbol:"🏆"},
+{n:"Señal de Victoria 🏆✨", l:40, act:"go", rule:"¡Has dominado las señales de El Salvador! 🇸🇻", render:()=>`<div class="sign-base sign-circle mandatory"><div class="symbol">🏆✨</div></div>`, type:"reg", color:"green", symbol:"🏆"},
+{n:"Certificado de Conductor 📜🇸🇻", l:40, act:"go", rule:"Eres un conductor informado. ¡Maneja con responsabilidad!", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">📜🇸🇻</div><span>Certificado</span></div>`, type:"info", color:"green", symbol:"📜"},
+{n:"Conductor Responsable 🚗✅🇸🇻", l:40, act:"go", rule:"Gracias por aprender. ¡Las carreteras de El Salvador te lo agradecen!", render:()=>`<div class="sign-base sign-rect green sv-badge"><div class="symbol">🚗✅🇸🇻</div><span>¡Gracias!</span></div>`, type:"info", color:"green", symbol:"✅"}
+];
+
+class SignalQueue {
+constructor() { this.pool = []; this.used = new Set(); this.lastShown = null; this.seenAll = new Set(); }
+reset(level) { const available = SIGNALS.filter(s => s.l <= level); this.pool = this._shuffle([...available]); this.used.clear(); }
+next(level) {
+if (this.pool.length === 0) { this.pool = this._shuffle(SIGNALS.filter(s => s.l <= level)); this.used.clear(); }
+let candidates = this.pool.filter(s => s.n !== this.lastShown?.n);
+if (candidates.length === 0) candidates = this.pool;
+const signal = candidates[Math.floor(Math.random() * candidates.length)];
+this.pool = this.pool.filter(s => s.n !== signal.n);
+this.used.add(signal.n); this.lastShown = signal;
+const isNew = !this.seenAll.has(signal.n); if (isNew) this.seenAll.add(signal.n);
+return { signal, isNew };
+}
+getWrongOptions(correct, count = 3, colorFilter = null) {
+let pool = SIGNALS.filter(s => s.n !== correct.n);
+if (colorFilter) pool = pool.filter(s => s.color === colorFilter);
+const sameLevel = pool.filter(s => s.l === correct.l);
+const sameType = pool.filter(s => s.type === correct.type && s.l !== correct.l);
+const others = pool.filter(s => !sameLevel.includes(s) && !sameType.includes(s));
+return this._shuffle([...sameLevel, ...sameType, ...others]).slice(0, count);
+}
+_shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+}
+const signalQueue = new SignalQueue();
+
+const COLOR_ORDER = ['red', 'yellow', 'blue', 'green', 'orange', 'brown', 'purple', 'cyan'];
+const COLOR_NAMES = { 
+  red:'🔴 Rojo', yellow:'🟡 Amarillo', blue:'🔵 Azul', green:'🟢 Verde', 
+  orange:'🟠 Naranja', brown:'🟤 Marrón', purple:'🟣 Morado', cyan:'🔷 Cian' 
+};
+function getColorForLevel(level) { 
+  return COLOR_ORDER[(level - 1) % COLOR_ORDER.length]; 
+}
+
+const SV_CARS = [
+{id:'civic-sv', name:'Honda Civic SV', color:'#1a1a24', price:0, speed:1.0, handling:1.0, desc:'Auto básico gratuito'},
+{id:'corolla-sv', name:'Toyota Corolla', color:'#2c5f8d', price:80, speed:1.05, handling:1.02, desc:'Confiable y eficiente'},
+{id:'mazda-sv', name:'Mazda 3', color:'#8b0000', price:150, speed:1.08, handling:1.05, desc:'Deportivo y ágil'},
+{id:'hyundai-sv', name:'Hyundai Elantra', color:'#1e5631', price:220, speed:1.06, handling:1.08, desc:'Excelente manejo'},
+{id:'kia-sv', name:'Kia Forte', color:'#4a148c', price:300, speed:1.1, handling:1.03, desc:'Potencia y estilo'},
+{id:'nissan-sv', name:'Nissan Sentra', color:'#0d47a1', price:400, speed:1.04, handling:1.1, desc:'Máxima estabilidad'},
+{id:'vw-sv', name:'VW Jetta', color:'#5d4037', price:550, speed:1.12, handling:1.06, desc:'Alta velocidad'},
+{id:'ford-sv', name:'Ford Focus', color:'#2e7d32', price:700, speed:1.07, handling:1.12, desc:'Control preciso'},
+{id:'chevy-sv', name:'Chevrolet Cruze', color:'#6a1b9a', price:900, speed:1.15, handling:1.08, desc:'Rendimiento superior'},
+{id:'mitsubishi-sv', name:'Mitsubishi Lancer', color:'#006064', price:1200, speed:1.13, handling:1.15, desc:'Equilibrio perfecto'},
+{id:'suzuki-sv', name:'Suzuki Swift', color:'#b71c1c', price:1600, speed:1.18, handling:1.1, desc:'Velocidad extrema'},
+{id:'honda-cr-sv', name:'Honda CR-V', color:'#37474f', price:2200, speed:1.1, handling:1.2, desc:'SUV todo terreno'},
+{id:'toyota-rav-sv', name:'Toyota RAV4', color:'#263238', price:3000, speed:1.14, handling:1.18, desc:'Aventura garantizada'},
+{id:'mazda-cx-sv', name:'Mazda CX-5', color:'#1a237e', price:4000, speed:1.16, handling:1.22, desc:'Lujo y potencia'},
+{id:'hyundai-tuc-sv', name:'Hyundai Tucson', color:'#004d40', price:5000, speed:1.2, handling:1.25, desc:'🏆 EL MEJOR'},
+{id:'ford-ranger-sv', name:'Ford Ranger', color:'#1a472a', price:8000, speed:1.22, handling:1.28, desc:'🚙 Pick-up todoterreno'},
+{id:'chevy-suburban-sv', name:'Chevrolet Suburban', color:'#2c3e50', price:12000, speed:1.18, handling:1.32, desc:'🚐 SUV familiar'},
+{id:'tesla-sv', name:'Tesla Model 3', color:'#c0392b', price:25000, speed:1.35, handling:1.4, desc:'⚡ Eléctrico de lujo'},
+{id:'sv-champion', name:'🏆 Campeón SV', color:'#f1c40f', price:50000, speed:1.5, handling:1.5, desc:'👑 Vehículo legendario'}
+];
+
+const MAPS = [
+  { id:'san-salvador', name:'🏙️ San Salvador', theme:'theme-sv', weather:'', speedMod:1.0, spawnMod:1.0 },
+  { id:'santa-ana', name:'⛰️ Santa Ana', theme:'theme-dusk', weather:'', speedMod:1.06, spawnMod:1.08 },
+  { id:'san-miguel', name:'🌴 San Miguel', theme:'theme-night', weather:'weather-rain', speedMod:1.12, spawnMod:1.1 },
+  { id:'la-libertad', name:'🏖️ La Libertad', theme:'theme-neon', weather:'', speedMod:1.16, spawnMod:1.12 },
+  { id:'sonsonate', name:'☕ Sonsonate', theme:'theme-storm', weather:'weather-rain', speedMod:1.22, spawnMod:1.18 },
+  { id:'chalatenango', name:'❄️ Chalatenango', theme:'theme-arctic', weather:'weather-rain', speedMod:1.28, spawnMod:1.22 },
+  { id:'morazan', name:'🌄 Morazán', theme:'theme-midnight', weather:'weather-rain', speedMod:1.34, spawnMod:1.28 },
+  { id:'la-paz', name:'🕊️ La Paz', theme:'theme-desert', weather:'', speedMod:1.4, spawnMod:1.34 },
+  { id:'cabanas', name:'💎 Cabañas', theme:'theme-sv', weather:'weather-rain', speedMod:1.46, spawnMod:1.4 },
+  { id:'ahuachapan', name:'☕ Ahuachapán', theme:'theme-dusk', weather:'', speedMod:1.52, spawnMod:1.46 },
+  { id:'cuscatlan', name:'🏞️ Cuscatlán', theme:'theme-night', weather:'', speedMod:1.58, spawnMod:1.52 },
+  { id:'chiltiupan', name:'🌋 Chiltiupán', theme:'theme-neon', weather:'weather-rain', speedMod:1.64, spawnMod:1.58 }
+];
+function getMapForLevel(lvl) { 
+  if (lvl <= 5) return MAPS[0];
+  if (lvl <= 10) return MAPS[1];
+  if (lvl <= 15) return MAPS[2];
+  if (lvl <= 20) return MAPS[3];
+  if (lvl <= 25) return MAPS[4];
+  if (lvl <= 30) return MAPS[5];
+  if (lvl <= 35) return MAPS[6];
+  return MAPS[7 + Math.floor((lvl - 36) / 2)];
+}
+const state = { lvl: 1, lives: 3, coins: 0, unlocked: 1, currentSkin: 'civic-sv', owned: ['civic-sv'], score: 0, combo: 0, isCrashing: false, isPaused: false, currentLane: 1, npcs: [], gameLoopId: null, timerId: null, timeVal: 100, npcInterval: null, mapSpeedMod: 1, mapSpawnMod: 1, currentMap: null, trailTimer: 0, questionAnswered: false, isBraking: false, lastInputTime: 0, signalBlinkId: null, bannerTimer: null, completedLevels: [], roundaboutActive: false, currentCurve: '', seenSignals: new Set(), levelColor: null };
+const LANE_OFFSETS = [-115, 0, 115];
+const pedestrianSystem = new PedestrianSystem(document.getElementById('viewport'));
+const DOM = { car: document.getElementById('player-car'), viewport: document.getElementById('viewport'), timerBar: document.getElementById('timer-bar'), signalDisplay: document.getElementById('signal-display'), optionsBox: document.getElementById('options-box'), tooltip: document.getElementById('rule-tooltip'), comboText: document.getElementById('combo-text'), mapName: document.getElementById('map-name-display'), banner: document.getElementById('level-up-banner'), bannerSub: document.getElementById('banner-sub-text'), progressBar: document.getElementById('progress-bar'), progressLabel: document.getElementById('progress-label'), progressStats: document.getElementById('progress-stats'), roundabout: document.getElementById('roundabout') };
+const rainSystem = new RainSystem(DOM.viewport);
+
+function showLevelUpBanner(lvl, bonus) { DOM.bannerSub.textContent = `Nivel ${lvl} completado · +${bonus} 💰`; DOM.banner.classList.add('show'); spawnConfetti(); if (state.bannerTimer) clearTimeout(state.bannerTimer); state.bannerTimer = setTimeout(() => DOM.banner.classList.remove('show'), 3200); }
+function spawnConfetti() { const colors = ['#00ff88','#00d2ff','#f1c40f','#ff9800','#ff3355','#a855f7']; const bannerRect = DOM.banner.getBoundingClientRect(); const viewportRect = DOM.viewport.getBoundingClientRect(); for (let i = 0; i < 25; i++) { const bit = document.createElement('div'); bit.className = 'confetti-bit'; bit.style.background = colors[Math.floor(Math.random() * colors.length)]; const startX = (bannerRect.left - viewportRect.left) + Math.random() * bannerRect.width; const startY = (bannerRect.bottom - viewportRect.top) - 4; bit.style.left = startX + 'px'; bit.style.top = startY + 'px'; bit.style.width = (5 + Math.random() * 6) + 'px'; bit.style.height = (5 + Math.random() * 6) + 'px'; bit.style.animationDuration = (0.8 + Math.random() * 1) + 's'; bit.style.animationDelay = (Math.random() * 0.4) + 's'; bit.style.transform = `translateX(${(Math.random() - 0.5) * 70}px)`; DOM.viewport.appendChild(bit); setTimeout(() => bit.remove(), 1600); } }
+function createCarElement(color, model, isPlayer = false) { const wrapper = document.createElement('div'); wrapper.className = isPlayer ? 'game-car' : 'game-car npc-car'; wrapper.style.setProperty('--car-color', color); wrapper.innerHTML = createSVCarSVG(color, model); return wrapper; }
+function activateTurnSignal(direction) { if (!DOM.car) return; DOM.car.querySelectorAll('.turn-signal').forEach(el => el.classList.remove('active')); const side = direction < 0 ? 'left' : 'right'; DOM.car.querySelectorAll(`.turn-signal.${side}, .turn-signal.${side}-rear`).forEach(el => el.classList.add('active')); if (state.signalBlinkId) clearTimeout(state.signalBlinkId); state.signalBlinkId = setTimeout(() => DOM.car?.querySelectorAll('.turn-signal').forEach(el => el.classList.remove('active')), 350); }
+function setBrakeLights(braking) { if (!DOM.car) return; DOM.car.querySelectorAll('.car-taillight').forEach(l => l.classList.toggle('braking', braking)); }
+function applyCurvesAndDeviations(level) { DOM.viewport.className = DOM.viewport.className.replace(/road-[\w-]+/g, '').trim(); const curvesAndDeviations = ['', 'road-curve-left', 'road-curve-right', 'road-sharp-left', 'road-sharp-right', 'road-s-curve', 'road-zigzag', 'road-deviate-left', 'road-deviate-right', 'road-serpentine', 'road-spiral']; let probability = 0.25 - (level * 0.006); probability = Math.max(0.08, probability); const hasCurve = Math.random() > probability; let selectedCurve = ''; if (hasCurve) { const actualCurves = curvesAndDeviations.filter(c => c !== ''); selectedCurve = actualCurves[Math.floor(Math.random() * actualCurves.length)]; state.currentCurve = selectedCurve; } else { state.currentCurve = ''; } if (selectedCurve) { DOM.viewport.classList.add(selectedCurve); } state.roundaboutActive = (level === 10 || level === 17 || level === 25 || level === 33); if (state.roundaboutActive) { DOM.roundabout.classList.add('active'); } else { DOM.roundabout.classList.remove('active'); } const hillLevels = [5, 12, 20, 28, 36]; const isUphill = hillLevels.includes(level); if (isUphill) { DOM.viewport.classList.add('road-uphill'); } else { DOM.viewport.classList.remove('road-uphill'); } }
+function applyMapTheme(level) { const map = getMapForLevel(level); state.currentMap = map; state.mapSpeedMod = map.speedMod; state.mapSpawnMod = map.spawnMod; const themeClasses = ['theme-dusk', 'theme-night', 'theme-midnight', 'theme-neon', 'theme-storm', 'theme-arctic', 'theme-desert', 'theme-sv']; DOM.viewport.className = DOM.viewport.className.replace(/theme-[\w-]+/g, '').trim(); if (map.theme) DOM.viewport.classList.add(map.theme); if (map.weather) { DOM.viewport.classList.add(map.weather); if (map.weather === 'weather-rain') { rainSystem.setIntensity(level); rainSystem.start(1); } } else { rainSystem.stop(); } DOM.viewport.classList.add('night-ambient'); DOM.mapName.textContent = map.name; applyCurvesAndDeviations(level); }
+function changeLane(dir) { if (state.isPaused || state.isCrashing) return; const now = performance.now(); if (now - state.lastInputTime < 100) return; state.lastInputTime = now; const newLane = state.currentLane + dir; if (newLane >= 0 && newLane <= 2) { activateTurnSignal(dir); state.currentLane = newLane; const tilt = dir === -1 ? '-7deg' : '7deg'; DOM.car.style.transform = `translateX(calc(-50% + ${LANE_OFFSETS[state.currentLane]}px)) rotate(${tilt})`; setTimeout(() => { if (!state.isCrashing) DOM.car.style.transform = `translateX(calc(-50% + ${LANE_OFFSETS[state.currentLane]}px)) rotate(0deg)`; }, 180); } }
+function forceLane(lane) { if (lane < 0 || lane > 2) return; const dir = lane - state.currentLane; if (dir !== 0) changeLane(dir); }
+function handleInput(e) { if (state.isPaused || state.isCrashing) return; if (e.key === 'ArrowLeft' || e.key === 'a') { changeLane(-1); state.isBraking = false; setBrakeLights(false); } if (e.key === 'ArrowRight' || e.key === 'd') { changeLane(1); state.isBraking = false; setBrakeLights(false); } if (e.key === 'ArrowDown' || e.key === 's') { state.isBraking = true; setBrakeLights(true); setTimeout(() => { state.isBraking = false; setBrakeLights(false); }, 250); } if (e.key === 'Escape') { const isOverlay = !document.getElementById('map-menu').classList.contains('hidden') || !document.getElementById('game-over').classList.contains('hidden'); if (!isOverlay) togglePause(); } }
+function gameLoop() { if (state.isPaused || state.isCrashing) { state.gameLoopId = requestAnimationFrame(gameLoop); return; } const playerY = 80 + 55; state.trailTimer++; if (state.trailTimer % 4 === 0 && !state.isBraking) { const trail = document.createElement('div'); trail.className = 'speed-trail'; trail.style.left = `calc(50% + ${LANE_OFFSETS[state.currentLane] - 2}px)`; trail.style.bottom = '60px'; DOM.viewport.appendChild(trail); setTimeout(() => trail.remove(), 450); } for (let i = state.npcs.length - 1; i >= 0; i--) { const npc = state.npcs[i]; let speed = npc.baseSpeed; const distToPlayer = playerY - npc.y; if (distToPlayer > 40 && distToPlayer < 220) { const sameLane = Math.abs(npc.laneOffset - LANE_OFFSETS[state.currentLane]) < 45; if (sameLane && !npc.avoiding) { npc.avoiding = true; const lc = npc.currentLane > 0 && !state.npcs.some(n => n !== npc && Math.abs(n.laneOffset - LANE_OFFSETS[npc.currentLane - 1]) < 52 && Math.abs(n.y - npc.y) < 105); const rc = npc.currentLane < 2 && !state.npcs.some(n => n !== npc && Math.abs(n.laneOffset - LANE_OFFSETS[npc.currentLane + 1]) < 52 && Math.abs(n.y - npc.y) < 105); if (lc) npc.targetLane = npc.currentLane - 1; else if (rc) npc.targetLane = npc.currentLane + 1; else speed = 0.2; } else if (!sameLane) npc.avoiding = false; } else npc.avoiding = false; const targetOffset = LANE_OFFSETS[npc.targetLane]; npc.laneOffset += (targetOffset - npc.laneOffset) * 0.09; npc.y += speed; npc.el.style.bottom = npc.y + 'px'; npc.el.style.transform = `translateX(calc(-50% + ${npc.laneOffset}px))`; if (Math.abs(npc.laneOffset - LANE_OFFSETS[state.currentLane]) < 32 && npc.y > 50 && npc.y < 115) crash("💥 ¡Impacto! Mantén distancia."); if (npc.y > window.innerHeight + 140) { npc.el.remove(); state.npcs.splice(i, 1); } } state.gameLoopId = requestAnimationFrame(gameLoop); }
+function spawnNPC() { if (state.isPaused || state.isCrashing) return; const lane = Math.floor(Math.random() * 3); const car = SV_CARS[Math.floor(Math.random() * SV_CARS.length)]; const el = createCarElement(`hsl(${Math.random() * 360}, 40%, 26%)`, car.id); DOM.viewport.appendChild(el); state.npcs.push({ el, lane, currentLane: lane, targetLane: lane, laneOffset: LANE_OFFSETS[lane], y: -130, baseSpeed: (2.3 + state.lvl * 0.3) * state.mapSpeedMod, avoiding: false }); }
+let currentSignal = null;
+function updateProgress() {
+const pct = Math.min((state.score / 5) * 100, 100);
+DOM.progressBar.style.width = pct + '%';
+DOM.progressLabel.textContent = `${state.score} / 5 respondidas`;
+const levelColor = getColorForLevel(state.lvl);
+COLOR_ORDER.forEach((c, i) => {
+const dot = document.getElementById(`color-dot-${c}`);
+if (dot) {
+const isActive = (c === levelColor);
+dot.style.opacity = isActive ? '1' : '0.3';
+dot.style.transform = isActive ? 'scale(1.3)' : 'scale(1)';
+}
+});
+}
+function renderSignal(signal, isNew = false) {
+DOM.signalDisplay.innerHTML = signal.render();
+if (isNew) DOM.signalDisplay.classList.add('signal-new');
+else DOM.signalDisplay.classList.remove('signal-new');
+setTimeout(() => DOM.signalDisplay.classList.remove('signal-new'), 600);
+}
+function nextQuestion() {
+if (state.isCrashing || state.isPaused) return;
+state.questionAnswered = false;
+state.timeVal = 100;
+DOM.comboText.textContent = state.combo > 1 ? `🔥 COMBO x${state.combo}` : "";
+const levelColor = getColorForLevel(state.lvl);
+const pool = SIGNALS.filter(s => s.l <= state.lvl && s.color === levelColor);
+const signalPool = pool.length > 0 ? pool : SIGNALS.filter(s => s.l <= state.lvl);
+const signal = signalPool[Math.floor(Math.random() * signalPool.length)];
+const isNew = !state.seenSignals?.has(signal.n);
+if (!state.seenSignals) state.seenSignals = new Set();
+state.seenSignals.add(signal.n);
+currentSignal = signal;
+renderSignal(signal, isNew);
+const wrongs = signalQueue.getWrongOptions(currentSignal, 3, levelColor);
+const opts = [currentSignal, ...wrongs].sort(() => Math.random() - 0.5);
+DOM.optionsBox.innerHTML = "";
+opts.forEach(o => {
+const btn = document.createElement('button');
+btn.className = "btn-option";
+const signalColor = o.color;
+btn.innerHTML = `<div class="mini-sign" style="border:2px solid var(--sign-${signalColor})">${o.render()}</div><div><strong>${o.n}</strong>${isNew && o.n === currentSignal.n ? '<span class="new-badge">NUEVA</span>' : ''}</div>`;
+btn.onclick = () => checkAnswer(o);
+DOM.optionsBox.appendChild(btn);
+});
+DOM.tooltip.innerHTML = `🇸🇻 Nivel <strong style="color:var(--sign-${levelColor})">${COLOR_NAMES[levelColor]}</strong> | Selecciona la opción correcta 🔍`;
+DOM.tooltip.className = "";
+DOM.tooltip.style.color = "#ccc";
+updateProgress();
+startTimer();
+clearInterval(state.npcInterval);
+state.npcInterval = setInterval(spawnNPC, Math.max(400, (1400 - state.lvl * 48) / state.mapSpawnMod));
+}
+function startTimer() {
+clearInterval(state.timerId);
+state.timerId = setInterval(() => {
+if (state.isPaused) return;
+state.timeVal -= (0.45 + state.lvl * 0.08);
+DOM.timerBar.style.width = state.timeVal + "%";
+DOM.timerBar.style.background = state.timeVal < 30 ? "var(--neon-red)" : "var(--neon-blue)";
+if (state.timeVal <= 0) {
+clearInterval(state.timerId);
+crash("⏱️ Tiempo agotado. ¡Reacciona más rápido!");
+}
+}, 100);
+}
+function checkAnswer(selected) {
+if (state.questionAnswered) return;
+state.questionAnswered = true;
+clearInterval(state.timerId);
+clearInterval(state.npcInterval);
+const btns = DOM.optionsBox.querySelectorAll('.btn-option');
+btns.forEach(b => b.disabled = true);
+if (selected.n === currentSignal.n) {
+state.score++;
+state.combo++;
+const timeBonus = Math.floor(state.timeVal / 10);
+const gain = 5 * state.combo + timeBonus;
+state.coins += gain;
+const levelColor = getColorForLevel(state.lvl);
+DOM.viewport.style.boxShadow = `inset 0 0 150px var(--sign-${levelColor})`;
+setTimeout(() => { DOM.viewport.style.boxShadow = 'none'; }, 300);
+DOM.tooltip.textContent = `✅ ¡Correcto! +${gain} 💰 | ${currentSignal.rule}`;
+DOM.tooltip.className = "revealed";
+DOM.tooltip.style.color = "var(--neon-green)";
+btns.forEach(b => {
+if (b.querySelector('strong')?.textContent === selected.n) b.classList.add('correct');
+});
+if (currentSignal.act === 'left') forceLane(0);
+if (currentSignal.act === 'right') forceLane(2);
+if (currentSignal.act === 'go') forceLane(1);
+updateProgress();
+saveProgress();
+if (state.score >= 5) winLevel();
+else setTimeout(nextQuestion, 1200);
+} else {
+state.combo = 0;
+DOM.tooltip.textContent = `❌ Era: "${currentSignal.n}". ${currentSignal.rule}`;
+DOM.tooltip.className = "revealed";
+DOM.tooltip.style.color = "var(--neon-red)";
+btns.forEach(b => {
+const name = b.querySelector('strong')?.textContent;
+if (name === selected.n) b.classList.add('wrong');
+if (name === currentSignal.n) b.classList.add('correct');
+});
+setTimeout(() => crash("🚫 Señal mal interpretada."), 700);
+}
+updateUI();
+}
+function crash(reason) {
+state.isCrashing = true;
+state.combo = 0;
+clearInterval(state.timerId);
+clearInterval(state.npcInterval);
+stopLevelTimer();
+DOM.car.classList.add('crash-anim');
+createExplosion();
+setTimeout(() => {
+state.lives--;
+updateUI();
+DOM.car.classList.remove('crash-anim');
+saveProgress();
+if (state.lives <= 0) {
+document.getElementById('game-over').classList.remove('hidden');
+document.getElementById('pause-btn').classList.add('hidden');
+document.getElementById('fail-msg').textContent = reason;
+saveProgress();
+} else {
+state.isCrashing = false;
+nextQuestion();
+}
+}, 750);
+}
+function winLevel() {
+const bonus = 50 + state.combo * 5 + Math.floor(state.lvl * 2.5);
+state.coins += bonus;
+if (!state.completedLevels.includes(state.lvl)) state.completedLevels.push(state.lvl);
+if (state.lvl >= state.unlocked && state.lvl < 40) {
+state.unlocked = state.lvl + 1;
+}
+showLevelUpBanner(state.lvl, bonus);
+saveProgress();
+stopLevelTimer();
+setTimeout(backToMap, 3400);
+}
+function createExplosion() {
+for (let i = 0; i < 12; i++) {
+const p = document.createElement('div');
+p.className = 'particle';
+p.style.left = `calc(50% + ${LANE_OFFSETS[state.currentLane]}px)`;
+p.style.bottom = '80px';
+DOM.viewport.appendChild(p);
+const angle = Math.random() * Math.PI * 2;
+const dist = 25 + Math.random() * 60;
+p.animate([{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0)` }], { duration: 420, easing: 'ease-out' }).onfinish = () => p.remove();
+}
+}
+function startGame(l) {
+state.lvl = l;
+state.lives = 3;
+state.score = 0;
+state.combo = 0;
+state.currentLane = 1;
+state.npcs.forEach(n => n.el.remove());
+state.npcs = [];
+state.isCrashing = false;
+state.isPaused = false;
+state.questionAnswered = false;
+state.isBraking = false;
+state.seenSignals = new Set();
+state.levelColor = getColorForLevel(l);
+signalQueue.reset(l);
+DOM.banner.classList.remove('show');
+if (state.bannerTimer) clearTimeout(state.bannerTimer);
+const oldCar = document.querySelector('.game-car:not(.npc-car)');
+if (oldCar) oldCar.remove();
+const skin = SV_CARS.find(s => s.id === state.currentSkin) || SV_CARS[0];
+const newCar = createCarElement(skin.color, skin.id, true);
+newCar.id = 'player-car';
+DOM.viewport.appendChild(newCar);
+DOM.car = newCar;
+applyMapTheme(l);
+document.querySelectorAll('.overlay').forEach(o => o.classList.add('hidden'));
+document.getElementById('pause-btn').classList.remove('hidden');
+document.body.classList.remove('paused');
+updateUI();
+cancelAnimationFrame(state.gameLoopId);
+gameLoop();
+pedestrianSystem.clear();
+pedestrianSystem.startSpawning();
+startLevelTimer();
+nextQuestion();
+}
+function togglePause() {
+if (state.isCrashing) return;
+state.isPaused = !state.isPaused;
+document.getElementById('pause-menu').classList.toggle('hidden', !state.isPaused);
+document.body.classList.toggle('paused', state.isPaused);
+if (!state.isPaused) {
+gameLoop();
+pedestrianSystem.startSpawning();
+} else {
+pedestrianSystem.stopSpawning();
+}
+saveProgress();
+}
+function toggleGarage(show) {
+document.getElementById('garage-menu').classList.toggle('hidden', !show);
+if (show) {
+const list = document.getElementById('garage-list');
+list.innerHTML = "";
+SV_CARS.forEach(s => {
+const owned = state.owned.includes(s.id);
+const selected = state.currentSkin === s.id;
+const canAfford = state.coins >= s.price;
+list.innerHTML += `
+<div class="car-card">
+<div class="car-preview">${createSVCarSVG(s.color, s.id)}</div>
+<div class="car-name">${s.name}</div>
+<div class="car-price">${owned ? '✅ POSEÍDO' : (canAfford ? `💰 ${s.price}` : `🔒 ${s.price}`)}</div>
+<div class="car-stats">⚡ ${s.speed}x 🎯 ${s.handling}x</div>
+<button class="btn-buy ${owned ? 'selected' : (canAfford ? '' : 'locked')}" onclick="handleCar('${s.id}')">
+${selected ? '✅ USANDO' : (owned ? '🔄 SELECCIONAR' : (canAfford ? '💰 COMPRAR' : '🔒 BLOQUEADO'))}
+</button>
+</div>
+`;
+});
+}
+}
+function handleCar(id) {
+const car = SV_CARS.find(c => c.id === id);
+if (state.owned.includes(id)) {
+state.currentSkin = id;
+} else if (state.coins >= car.price) {
+state.coins -= car.price;
+state.owned.push(id);
+state.currentSkin = id;
+}
+updateUI();
+toggleGarage(true);
+saveProgress();
+}
+function showCarDetails() {
+alert(`🚗 ESTADÍSTICAS DE VEHÍCULOS
+⚡ Velocidad: Afecta cuán rápido se mueven los NPCs
+🎯 Manejo: Afecta la precisión al cambiar de carril
+💡 Consejo: Los autos más caros tienen mejores estadísticas para niveles avanzados.`);
+}
+function closeManual() {
+document.getElementById('manual-menu').classList.add('hidden');
+}
+function showManual() {
+document.getElementById('manual-menu').classList.remove('hidden');
+const grid = document.getElementById('manual-grid');
+grid.innerHTML = "";
+for (let lvl = 1; lvl <= 40; lvl++) {
+const group = SIGNALS.filter(s => s.l === lvl);
+if (group.length === 0) continue;
+grid.innerHTML += `<div style="grid-column:1/-1; font-size:0.78em; font-weight:700; color:var(--neon-blue); margin-top:10px; border-top:1px solid rgba(255,255,255,0.1); padding-top:8px;">— NIVEL ${lvl} —</div>`;
+group.slice(0,4).forEach(s => {
+grid.innerHTML += `<div style="background:rgba(255,255,255,0.05); padding:8px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; gap:10px;"><div style="width:30px;height:30px;flex-shrink:0;transform:scale(0.33);transform-origin:center;">${s.render()}</div><div><strong>${s.n}</strong><div style="color:#778;font-size:0.78em;">${s.symbol} ${s.rule}</div></div></div>`;
+});
+if (group.length > 4) grid.innerHTML += `<div style="grid-column:1/-1;font-size:0.72em;color:#778;text-align:center;padding:5px;">+${group.length-4} señales más...</div>`;
+}
+}
+function backToMap() {
+clearInterval(state.timerId);
+clearInterval(state.npcInterval);
+cancelAnimationFrame(state.gameLoopId);
+stopLevelTimer();
+state.npcs.forEach(n => n.el.remove());
+state.npcs = [];
+pedestrianSystem.clear();
+document.querySelectorAll('.overlay').forEach(o => o.classList.add('hidden'));
+document.getElementById('map-menu').classList.remove('hidden');
+document.getElementById('pause-btn').classList.add('hidden');
+document.body.classList.remove('paused');
+DOM.banner.classList.remove('show');
+rainSystem.stop();
+updateUI();
+saveProgress();
+}
+function retry() { startGame(state.lvl); }
+function updateUI() {
+document.getElementById('ui-lvl').textContent = state.lvl;
+document.getElementById('ui-lives').textContent = state.lives;
+document.getElementById('ui-coins').textContent = state.coins;
+document.getElementById('map-coins').textContent = state.coins;
+const skin = SV_CARS.find(s => s.id === state.currentSkin) || SV_CARS[0];
+const carEl = document.querySelector('.game-car:not(.npc-car)');
+if (carEl) {
+carEl.style.setProperty('--car-color', skin.color);
+carEl.innerHTML = createSVCarSVG(skin.color, skin.id);
+}
+updateProgress();
+renderMap();
+const completed = state.completedLevels.length;
+DOM.progressStats.textContent = completed > 0 ? `· ${completed}/40 niveles completados` : '';
+}
+function renderMap() {
+const container = document.getElementById('level-nodes');
+container.innerHTML = "";
+for (let i = 1; i <= 40; i++) {
+const node = document.createElement('div');
+const isUnlocked = state.unlocked >= i;
+const isCompleted = state.completedLevels.includes(i);
+node.className = `node ${isUnlocked ? 'unlocked' : ''} ${isCompleted ? 'completed' : ''}`;
+node.textContent = i;
+if (isUnlocked) node.onclick = () => startGame(i);
+node.title = isCompleted ? `✅ Nivel ${i} completado` : (isUnlocked ? `Nivel ${i} disponible` : `Desbloquea el nivel ${i-1}`);
+container.appendChild(node);
+}
+}
+window.addEventListener('keydown', handleInput);
+window.addEventListener('touchstart', e => {
+if (e.target.closest('.touch-btn')) e.preventDefault();
+}, { passive: false });
+if (loadProgress()) {
+console.log('✅ Progreso cargado:', { lvl: state.lvl, coins: state.coins, unlocked: state.unlocked });
+} else {
+console.log('🆕 Nuevo juego iniciado - Versión El Salvador 🇸🇻 40 Niveles');
+saveProgress();
+}
+renderMap();
+updateUI();
+</script>
+</body>
+</html>
